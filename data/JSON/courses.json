@@ -1,0 +1,311 @@
+{
+  "meta": {
+    "academy": "Andalusia Health Academy",
+    "sources": ["Andalusia_Academy_Courses.pdf", "Emailing_Andalusia_Academy_Portfolio.pdf"],
+    "update_date": "2026-10-15",
+    "notes": [
+      "Values not stated in the PDFs are null or [].",
+      "department is assigned by the team from course content (only AA-011 states 'Specialty: Software').",
+      "Prices are in pricing_promotions.json, dates in schedules.csv, instructors in instructors.json."
+    ]
+  },
+  "courses": [
+    {
+      "course_id": "AA-001", "title_en": "Clinical Documentation Improvement (CDI) Program", "source_doc": "courses_pdf",
+      "department": "Healthcare Quality & Health Information", "format": "Online (Zoom)", "venue": "Online Zoom",
+      "duration_hours": null, "skill_level": null, "language": null, "prerequisites": [],
+      "target_audience": ["Physicians", "Nurses", "Clinical Auditors", "Health Information Management Professionals", "Medical Coders", "Quality Specialists", "Accreditation Coordinators", "Healthcare Administrators", "Patient Safety Officers", "Revenue Cycle Professionals"],
+      "summary": "Advanced program to improve the accuracy, completeness and quality of clinical documentation: documentation standards, medical coding integration, compliance, risk adjustment, patient safety reporting and quality improvement.",
+      "learning_outcomes": ["Apply advanced CDI principles and methodologies", "Improve clinical documentation accuracy and completeness", "Understand medical coding systems and documentation requirements", "Reduce documentation-related denials and compliance risks", "Enhance patient safety and quality reporting", "Implement risk adjustment and severity-of-illness methodologies", "Utilize healthcare analytics, dashboards, and KPI monitoring", "Conduct clinical documentation audits and reviews", "Support accreditation and regulatory compliance initiatives", "Develop sustainable CDI improvement strategies"],
+      "modules": [
+        {"title": "Module 1: Foundations of Clinical Documentation Improvement", "topics": ["Introduction to CDI", "Evolution of healthcare documentation", "CDI roles and responsibilities", "Documentation lifecycle", "Clinical communication standards"]},
+        {"title": "Module 2: Clinical Documentation Standards & Compliance", "topics": ["Documentation regulations", "Legal aspects of clinical records", "Documentation integrity", "Physician query processes", "Compliance auditing"]},
+        {"title": "Module 3: Advanced Medical Coding & DRG Systems", "topics": ["ICD-10-CM fundamentals", "ICD-10-PCS overview", "DRG assignment process", "Documentation impact on reimbursement", "Coding compliance principles"]},
+        {"title": "Module 4: Clinical Documentation Improvement Strategies", "topics": ["Documentation gap identification", "Query management", "Physician engagement techniques", "Documentation improvement plans", "CDI workflow optimization"]},
+        {"title": "Module 5: Quality Indicators & Patient Safety Documentation", "topics": ["Patient Safety Indicators (PSIs)", "Hospital quality measures", "Adverse event documentation", "Infection prevention documentation", "Clinical outcome reporting"]},
+        {"title": "Module 6: Risk Adjustment & Value-Based Healthcare", "topics": ["HCC coding principles", "Risk adjustment methodologies", "Value-based care models", "Population health documentation", "Severity and mortality scoring"]},
+        {"title": "Module 7: CDI Analytics, Auditing & KPIs", "topics": ["CDI performance metrics", "Dashboard development", "Audit methodologies", "Data-driven decision making", "KPI monitoring and reporting"]},
+        {"title": "Module 8: Technology & Digital Transformation in CDI", "topics": ["Electronic Health Records", "AI-powered documentation tools", "Clinical documentation software", "Healthcare interoperability", "Digital quality management"]},
+        {"title": "Module 9: CDI Leadership & Strategic Planning", "topics": ["Building CDI programs", "Change management", "Leadership competencies", "Resource planning", "Strategic healthcare initiatives"]},
+        {"title": "Module 10: Accreditation & Regulatory Compliance", "topics": ["Accreditation standards", "Documentation readiness assessments", "Regulatory compliance frameworks", "Continuous quality improvement", "Organizational excellence initiative"]}
+      ],
+      "practical_components": [], "instructor_ids": ["I01"], "accreditation": ["ACTD"], "accreditation_source": "courses_pdf",
+      "career_outcomes": [], "tools": [], "deliverables": [], "notes": []
+    },
+    {
+      "course_id": "AA-002", "title_en": "Organization Design & Development Program (OD)", "source_doc": "courses_pdf",
+      "department": "HR & Management", "format": "Online", "venue": null,
+      "duration_hours": null, "skill_level": null, "language": null, "prerequisites": [],
+      "target_audience": ["HR professionals", "Managers", "Business leaders"],
+      "summary": "Practical program to build high-performing organizations: OD principles, structures, talent management, workforce planning, competency frameworks, succession planning and organizational effectiveness, through workshops and case studies.",
+      "learning_outcomes": ["Understand the complete OD framework and its role in business growth", "Align organizational structure with business strategy and operational goals", "Build practical competency models for different organizational functions", "Master workforce planning, recruitment, and talent management processes", "Explore modern talent assessment methods including psychometric tools", "Design effective learning & development plans using the ADDIE Model", "Understand employee engagement and retention strategies to reduce turnover", "Apply succession planning techniques and the 9-Box Model", "Gain practical exposure through case studies, workshops, and real organizational scenarios", "Improve organizational effectiveness and performance using OD best practices"],
+      "modules": [
+        {"title": "Course topics", "topics": ["Introduction to Organization Development (OD)", "OD Mind Map & Core Concepts", "OD Processes & Frameworks", "OD vs Human Resource Management", "Organizational Strategy Alignment", "Organization Design & Organizational Structures", "Organizational Life Cycle Stages", "Talent Management Fundamentals", "Competency Models & Framework Development", "Talent Assessment & Psychometric Tools", "Workforce Planning & Manpower Analysis", "Recruitment, Selection & Hiring Strategies", "Learning & Development using ADDIE Model", "Employee Engagement & Talent Retention", "Total Rewards Strategy", "Leadership Assessment & High-Potential Identification", "Succession Planning & 9-Box Model", "Organizational Effectiveness & Performance Improvement", "OD Best Practices & Real Business Applications"]}
+      ],
+      "practical_components": ["Interactive workshops", "Real-life case studies", "Real organizational scenarios"],
+      "instructor_ids": ["I02"], "accreditation": ["ACTD"], "accreditation_source": "courses_pdf",
+      "career_outcomes": ["Career growth in HR, OD and Talent Management fields"], "tools": [], "deliverables": [], "notes": []
+    },
+    {
+      "course_id": "AA-003", "title_en": "Healthcare Supply Chain Management Program", "source_doc": "courses_pdf",
+      "department": "Healthcare Operations & Supply Chain", "format": "Online", "venue": null,
+      "duration_hours": null, "skill_level": null, "language": null, "prerequisites": [],
+      "target_audience": ["Beginners entering healthcare supply chain management", "Healthcare administrators", "Pharmacists and logistics coordinators", "Procurement and purchasing professionals", "Operations and inventory teams", "Professionals transitioning into healthcare SCM roles"],
+      "summary": "Introduces healthcare supply chain principles: procurement and sourcing, inventory management, logistics, cold chain and compliance, plus ERP, AI forecasting and digital tracking.",
+      "learning_outcomes": ["Understand healthcare supply chain workflows", "Improve operational efficiency", "Support inventory accuracy"],
+      "modules": [
+        {"title": "Module 1: Introduction & The Pulse of the Hospital", "topics": ["SCM Foundations & Core Concepts", "Flow of Goods, Information & Capital", "Healthcare Supply Chain Ecosystem", "From Manufacturer to Patient", "The Triple Aim in Healthcare SCM", "Balancing Cost, Quality & Clinical Outcomes", "Real-World Healthcare Supply Chain Challenges"], "activity": "Discussion on Healthcare Supply Chain Failures"},
+        {"title": "Module 2: Sourcing, Procurement & Purchasing", "topics": ["Strategic Sourcing Fundamentals", "Procurement-to-Pay (P2P) Cycle", "Purchase Orders, Receiving & Invoicing", "Group Purchasing Organizations (GPOs)", "Supplier Evaluation & Selection", "Vendor Relationship Management", "Clinical Reliability in Supplier Selection"], "activity": "Supplier Comparison Case Study"},
+        {"title": "Module 3: Inventory Management & Clinical Alignment", "topics": ["Medical Inventory Management", "Pharmaceutical & Consumable Inventory", "Implants & Critical Medical Supplies", "Inventory Optimization Strategies", "Just-In-Time vs. Just-In-Case Models", "Safety Stock Management", "Clinical Collaboration & Product Standardization"], "activity": "Reorder Point & Inventory Simulation"},
+        {"title": "Module 4: Logistics & The Cold Chain", "topics": ["Healthcare Distribution Operations", "Internal Hospital Logistics", "External Medical Distribution Systems", "Cold Chain Management", "Vaccine & Biologics Transportation", "Temperature Monitoring & Storage", "Reverse Logistics & Medical Recalls", "Medical Waste Disposal Processes"], "activity": "Cold Chain Management Scenario Exercise"},
+        {"title": "Module 5: Regulatory Compliance & Risk Management", "topics": ["Healthcare Regulatory Standards", "FDA & Joint Commission Guidelines", "Traceability & Product Tracking", "Anti-Counterfeiting Measures", "Risk Management in Healthcare SCM", "Supply Chain Resilience", "Emergency & Pandemic Preparedness"], "activity": "Compliance & Risk Assessment Workshop"},
+        {"title": "Module 6: Technology & Future Trends", "topics": ["ERP Systems in Healthcare SCM", "Supply Chain Data Integration", "Barcoding & RFID Technologies", "Digital Tracking Systems", "AI in Demand Forecasting"]}
+      ],
+      "practical_components": ["Discussion on Healthcare Supply Chain Failures", "Supplier Comparison Case Study", "Reorder Point & Inventory Simulation", "Cold Chain Management Scenario Exercise", "Compliance & Risk Assessment Workshop"],
+      "instructor_ids": ["I03"], "accreditation": ["ACTD"], "accreditation_source": "courses_pdf",
+      "career_outcomes": [], "tools": [], "deliverables": [],
+      "notes": ["Regulatory coverage named: Egyptian Drug Authority (EDA), WHO standards, traceability, serialization, anti-counterfeiting.", "The PDF's closing outcome sentence is cut off after 'support inventory accuracy'."]
+    },
+    {
+      "course_id": "AA-004", "title_en": "Network and Cloud Essential: CCNA + VMware + Azure", "source_doc": "courses_pdf",
+      "department": "IT & Cloud", "format": "Hybrid", "venue": null,
+      "duration_hours": null, "skill_level": null, "language": null, "prerequisites": [],
+      "target_audience": ["Students", "Early-career professionals"],
+      "summary": "Hands-on program in networking, virtualization and cloud, combining CCNA concepts, VMware and Azure fundamentals for careers in network administration, cloud computing or DevOps.",
+      "learning_outcomes": [],
+      "modules": [
+        {"title": "Networking Fundamentals (CCNA Concepts)", "topics": ["Introduction to Networking & Types of Networks", "OSI Model and TCP/IP Protocol Suite", "Network Devices: Routers, Switches, Hubs", "IP Addressing and Subnetting", "Routing Basics: Static & Dynamic Routing", "Switching & VLAN Configuration", "Troubleshooting Network Issues", "Hands-on Labs: Network topology simulations"]},
+        {"title": "Virtualization (VMware)", "topics": ["Introduction to Virtualization Concepts", "Setting up VMware environment", "Creating and managing Virtual Machines (VMs)", "Configuring virtual networks within VMs", "Virtual Lab Building for practice", "Hands-on Labs: Deploy multiple VMs and simulate networks"]},
+        {"title": "Cloud Fundamentals (Microsoft Azure)", "topics": ["Cloud computing concepts (IaaS, PaaS)", "On-Premise vs Cloud: Key differences", "Azure portal overview and services", "Deploying VMs on Azure", "Networking in cloud environments", "Storage & Security Basics", "Hands-on Labs: Access and manage cloud resources"]},
+        {"title": "DevOps Introduction (Mini Module)", "topics": ["Understanding DevOps culture & practices", "Introduction to containerization using Docker", "Basic CI/CD concepts for workflow automation", "Hands-on Labs: Deploy a simple containerized application"]},
+        {"title": "Capstone / Practical Project", "topics": ["Design and implement a small network with VMs", "Deploy VMs locally and on Azure cloud", "Configure networking and connectivity", "Run and demonstrate a working application environment", "Showcase project as a portfolio-ready deliverable"]}
+      ],
+      "practical_components": ["Hands-on labs in each module", "Capstone project integrating networking, virtualization and cloud"],
+      "instructor_ids": ["I04", "I05"], "accreditation": ["AWS"], "accreditation_source": "courses_pdf",
+      "career_outcomes": ["Network Administration", "Cloud Computing", "DevOps"],
+      "tools": ["CCNA concepts", "VMware", "Microsoft Azure", "Docker"], "deliverables": ["Portfolio-ready capstone project"], "notes": []
+    },
+    {
+      "course_id": "AA-005", "title_en": "Basic POCUS Workshop", "source_doc": "courses_pdf",
+      "department": "Clinical Skills: Emergency & Critical Care", "format": null, "venue": "Andalusia Shalalt Hospital",
+      "duration_hours": null, "skill_level": null, "language": null, "prerequisites": [],
+      "target_audience": ["Physicians in emergency medicine", "Critical care", "ICU", "Anesthesia", "General practice"],
+      "summary": "Intensive hands-on Point-of-Care Ultrasound training for bedside diagnosis and real-time clinical decisions, with supervised scanning on real machines, volunteers, simulators and phantom models.",
+      "learning_outcomes": [],
+      "modules": [
+        {"title": "1. Physics & Knobology", "topics": ["Ultrasound frequency, resolution & penetration", "Probe types and selection", "Ultrasound modes and machine settings", "Image optimization techniques", "Ultrasound artifacts and interpretation"]},
+        {"title": "2. FAST Examination", "topics": ["Full trauma ultrasound protocol", "Subcostal, hepatorenal, splenorenal & suprapubic views", "Positive vs. negative FAST interpretation", "Patient positioning techniques", "Common pitfalls in trauma scanning"]},
+        {"title": "3. Ultrasound-Guided Vascular Access", "topics": ["Indications and contraindications", "In-plane & out-of-plane techniques", "Needle tip tracking", "Arterial vs venous differentiation", "Hands-on cannulation using phantom models"]},
+        {"title": "4. Basic ECHO", "topics": ["Parasternal long & short axis", "Apical 4-chamber view", "Subcostal cardiac evaluation", "Cardiac effusion assessment", "LV function eyeballing", "Shock assessment basics"]},
+        {"title": "5. Hepatobiliary Ultrasound", "topics": ["Gallbladder stones & sludge detection", "Acute cholecystitis signs", "Biliary dilatation assessment", "Liver pathology basics"]},
+        {"title": "6. Nerve Block Ultrasound (Basics)", "topics": ["Principles of nerve block scanning", "Upper limb nerve anatomy", "Lower limb nerve anatomy", "Needle visualization and safety"]},
+        {"title": "7. Renal Ultrasound", "topics": ["Hydronephrosis assessment", "Renal stone indicators", "Basic renal pathology screening"]},
+        {"title": "8. Airway & Lung Ultrasound", "topics": ["Pneumonia assessment", "Pneumothorax detection"]}
+      ],
+      "practical_components": ["Real ultrasound machine practice", "Live scanning workshops", "Volunteer-based scanning", "High-fidelity simulators", "Phantom models for vascular access", "Multi-organ scanning sessions", "Direct supervision by expert instructors"],
+      "instructor_ids": [], "accreditation": ["AACME"], "accreditation_source": "courses_pdf",
+      "career_outcomes": [], "tools": [], "deliverables": [],
+      "notes": ["Instructors are listed only as 'Andalusia Instructors' (no names).", "Benefits listed: faster bedside diagnosis, improved patient management, better emergency response, small-group interactive training, immediate instructor feedback."]
+    },
+    {
+      "course_id": "AA-006", "title_en": "Fundamentals of Critical Care Support (FCCS) Course", "source_doc": "courses_pdf",
+      "department": "Clinical Skills: Emergency & Critical Care", "format": null, "venue": "Maadi, Cairo",
+      "duration_hours": null, "skill_level": null, "language": null, "prerequisites": [],
+      "target_audience": ["Healthcare professionals involved in the care of critically ill patients"],
+      "summary": "Hands-on program on early recognition, assessment, stabilization and management of life-threatening conditions, with simulation in airway management, mechanical ventilation, shock, sepsis, neurologic emergencies and critical care teamwork.",
+      "learning_outcomes": [],
+      "modules": [
+        {"title": "First Day (theory)", "topics": ["Recognition and Assessment of the Seriously Ill Patient", "Diagnosis and Management of Acute Respiratory Failure", "Management of Life-Threatening Electrolyte and Metabolic Disturbances", "Mechanical Ventilation 1", "Special Considerations in Critical Care", "Diagnosis and Management of Shock", "Basic Trauma and Burn Support"]},
+        {"title": "Second Day (theory)", "topics": ["Mechanical Ventilation 2", "Neurologic Support", "Monitoring Oxygen Balance and Acid-Base Status", "Critical Care in Infants and Children", "Acute Coronary Syndromes", "Life-Threatening Infections: Diagnosis and Antimicrobial Therapy Selection"]}
+      ],
+      "practical_components": ["Evidence-based theoretical sessions", "Interactive case discussions", "Simulation and skills stations", "Integrated emergency scenarios"],
+      "instructor_ids": ["I06", "I07", "I08", "I09"], "accreditation": ["Society of Critical Care Medicine (SCCM)"], "accreditation_source": "courses_pdf",
+      "career_outcomes": [], "tools": [], "deliverables": [], "notes": []
+    },
+    {
+      "course_id": "AA-007", "title_en": "AI Career Acceleration Program", "source_doc": "courses_pdf",
+      "department": "AI & Automation", "format": "Hybrid", "venue": null,
+      "duration_hours": null, "skill_level": null, "language": null, "prerequisites": [],
+      "target_audience": [],
+      "summary": "Covers Generative AI, Prompt Engineering, Data Analysis and Process Automation using ChatGPT, Microsoft Copilot and Power Automate, combining theory with real-world applications.",
+      "learning_outcomes": ["Automate routine business tasks", "Generate professional reports and communications using AI", "Analyze data and extract insights efficiently", "Design simple automation workflows without coding"],
+      "modules": [
+        {"title": "Focus areas", "topics": ["Generative AI: create content, ideas, reports and solutions", "Prompt Engineering: write effective instructions for tools like ChatGPT", "Data Analysis: get useful insights from data", "Process Automation: automate repetitive tasks and workflows"]}
+      ],
+      "practical_components": [], "instructor_ids": ["I10", "I11", "I12"], "accreditation": ["AWS"], "accreditation_source": "courses_pdf",
+      "career_outcomes": [], "tools": ["ChatGPT", "Microsoft Copilot", "Power Automate"], "deliverables": [], "notes": []
+    },
+    {
+      "course_id": "AA-008", "title_en": "N8N Automation Bootcamp", "source_doc": "courses_pdf",
+      "department": "AI & Automation", "format": null, "venue": null,
+      "duration_hours": null, "skill_level": "beginner", "language": null, "prerequisites": [],
+      "target_audience": ["Beginners", "Freelancers", "Professionals"],
+      "summary": "Hands-on, beginner-friendly program to build real business automation workflows with n8n without complex coding, including freelance and income opportunities.",
+      "learning_outcomes": ["Understand why n8n is powerful and when to use it", "Run n8n and build a first workflow", "Understand workflow logic", "Full control over data flow with core nodes", "Read and write data confidently (JSON, expressions, variables, dates)", "Connect n8n with any external service", "Build stable, production-ready workflows", "Build real, usable automation projects", "Turn automation skills into income"],
+      "modules": [
+        {"title": "Module 1: Introduction to Automation & n8n", "topics": ["What is automation and why it matters", "Real-life automation examples (Sheets, Email, WhatsApp)", "n8n vs Zapier vs Make"]},
+        {"title": "Module 2: Installing & Running n8n", "topics": ["n8n Cloud setup", "Local installation (Windows / Mac)", "Docker (simple explanation)", "n8n interface overview", "First simple workflow"]},
+        {"title": "Module 3: Workflow Fundamentals", "topics": ["Nodes & connections", "Trigger vs regular nodes", "Webhook & manual triggers", "Execution modes", "Debugging & error view"]},
+        {"title": "Module 4: Essential Core Nodes", "topics": ["Set Node", "IF Node", "Switch Node", "Merge Node", "Split In Batches"]},
+        {"title": "Module 5: Working with Data", "topics": ["JSON basics", "Expressions", "Variables", "Date & time handling"]},
+        {"title": "Module 6: Core Integrations (Practical)", "topics": ["HTTP Request node", "Google Sheets", "Gmail / Email", "Telegram & WhatsApp", "Sending & receiving Webhooks"]},
+        {"title": "Module 7: Error Handling & Best Practices", "topics": ["Continue on Fail", "Retry on Fail", "Error Trigger", "Simple logging", "Workflow organization"]},
+        {"title": "Module 8: First Practical Project", "topics": ["Project: Customer Message Automation System", "Welcome message automation", "Data cleaning", "Decision-making logic", "Automated responses", "Logging in Google Sheets"]},
+        {"title": "Module 9: Additional Automation Projects", "topics": ["Auto lead collection", "Automated report sending", "Simple API integrations", "Scheduled tasks"]},
+        {"title": "Module 10: From Learning to Income", "topics": ["Automation project ideas", "Pricing your services", "Freelancing tips"]}
+      ],
+      "practical_components": ["Customer Message Automation System project", "Additional projects: lead collection, report sending, API integrations, scheduled tasks"],
+      "instructor_ids": ["I13"], "accreditation": ["ACTD", "AWS", "Engineers Syndicate (نقابة المهندسين)"], "accreditation_source": "courses_pdf",
+      "career_outcomes": ["Freelance and income opportunities from automation skills"],
+      "tools": ["n8n", "Google Sheets", "Gmail", "Telegram", "WhatsApp", "Docker"], "deliverables": [], "notes": []
+    },
+    {
+      "course_id": "AA-009", "title_en": "AI in Business Workshop: Strategy, Tools & Transformation", "source_doc": "courses_pdf",
+      "department": "AI & Automation", "format": "Online", "venue": "Online",
+      "duration_hours": null, "skill_level": null, "language": null, "prerequisites": [],
+      "target_audience": ["Executives, Directors and Business Owners", "Managers and Department Heads (Marketing, HR, Finance, Operations, Customer Experience)", "Entrepreneurs and Start-up Founders", "Professionals and Consultants", "Organizations and Enterprises", "Graduates and Emerging Leaders"],
+      "summary": "Hands-on program for applying AI across operations, marketing, HR, finance and customer experience. Participants finish with an AI-driven business case or workflow ready to implement.",
+      "learning_outcomes": ["Identify high-impact AI opportunities across departments", "Automate workflows with ChatGPT, Copilot, Power Automate and Power BI", "Design an AI adoption roadmap aligned with organizational KPIs", "Build ethical and responsible AI practices", "Enhance business decision-making with AI insights", "Drive measurable results: reduce costs, optimize operations, increase revenue", "Lead digital transformation and manage AI initiatives", "Receive an Andalusia Academy certificate (ACTD Recommended)"],
+      "modules": [
+        {"title": "Session 1: Introduction to AI and Business Integration", "topics": ["Understanding AI, ML, and Generative AI", "How digital transformation reshapes industries", "Assessing your organization's AI readiness"]},
+        {"title": "Session 2: Creating Business Value through AI", "topics": ["AI for efficiency, cost optimization, and revenue growth", "Measuring ROI of AI initiatives", "Case study: AI automation in banking and finance"]},
+        {"title": "Session 3: AI Tools & Platforms for Business", "topics": ["ChatGPT, Copilot, Power Automate, Zapier, Make.com, Midjourney, DALL-E", "No-code AI workflows for lead management and marketing automation"]},
+        {"title": "Session 4: AI Applications Across Business Functions", "topics": ["Marketing, Sales, HR, Finance, and Customer Experience", "Real case studies from FMCG, HR, and service industries"]},
+        {"title": "Session 5: Responsible & Ethical AI", "topics": ["Bias, transparency, and governance frameworks", "Ethical AI policies and compliance guidelines"]},
+        {"title": "Session 6: Strategic AI Roadmap Development & Capstone Project", "topics": ["Aligning AI initiatives with business KPIs", "Department-level AI adoption plans", "Final project: present your own AI-driven business case or automation model"]}
+      ],
+      "practical_components": ["Interactive workshops", "Real-world case studies", "Capstone project"],
+      "instructor_ids": ["I12"], "accreditation": ["Andalusia Academy certificate (ACTD Recommended)"], "accreditation_source": "courses_pdf",
+      "career_outcomes": [], "tools": ["ChatGPT", "Microsoft Copilot", "Power Automate", "Power BI", "Zapier", "Make.com", "Midjourney", "DALL-E"],
+      "deliverables": ["AI-driven business case or workflow"], "notes": []
+    },
+    {
+      "course_id": "AA-010", "title_en": "Software Testing ISTQB Course", "source_doc": "courses_pdf",
+      "department": "Software", "format": "Live Online (with recordings)", "venue": null,
+      "duration_hours": 25, "duration_note": "~25 hours (8-10 sessions): ISTQB syllabus ~19 h + practical manual testing ~6 h",
+      "skill_level": null, "language": null, "prerequisites": [], "target_audience": [],
+      "summary": "Practical program giving core software testing skills and preparing participants for the ISTQB Foundation Level certification.",
+      "learning_outcomes": ["Certification readiness for ISTQB Foundation Level", "Practical testing skills for real projects"],
+      "modules": [
+        {"title": "ISTQB Foundation Level Syllabus (~19 hours)", "topics": ["Chapter 1: Fundamentals of Testing", "Chapter 2: Testing in SDLC", "Chapter 3: Static Testing", "Chapter 4: Test Techniques", "Chapter 5: Test Management", "Chapter 6: Tool Support for Testing"]},
+        {"title": "Practical Manual Testing (~6 hours)", "topics": ["Software Testing Life Cycle (STLC) in Practice", "Test Analysis & Identifying Test Conditions", "Test Case Design & Writing", "Test Execution & Defect Reporting", "Exploratory Testing & Test Management Tools"]}
+      ],
+      "practical_components": ["Practical manual testing block (~6 hours)"],
+      "instructor_ids": ["I14"], "accreditation": ["ACTD", "AWS", "Engineers Syndicate (نقابة المهندسين)"], "accreditation_source": "courses_pdf",
+      "career_outcomes": [], "tools": [], "deliverables": [], "notes": []
+    },
+    {
+      "course_id": "AA-011", "title_en": "Generative AI Course (LLM Bootcamp)", "source_doc": "courses_pdf",
+      "department": "Software", "format": "Online", "venue": null,
+      "duration_hours": 40, "duration_note": "Live sessions on Sunday and Tuesday",
+      "skill_level": null, "language": null, "prerequisites": [],
+      "target_audience": ["Developers", "Data scientists", "Technology professionals"],
+      "summary": "Project-based online bootcamp: six modules and a final project, from Python fundamentals to agent orchestration with LangChain and n8n. Participants build and deploy LLM agents with memory, retrieval and multi-agent collaboration.",
+      "learning_outcomes": ["Python fundamentals for AI development", "Building with embeddings, transformers, and LLMs", "Engineering prompts and integrating APIs", "Implementing retrieval-augmented generation", "Designing and deploying intelligent agents", "Coordinating multi-agent systems and task decomposition", "Building a fully functional AI agent project"],
+      "modules": [
+        {"title": "Course topics", "topics": ["Orientation, diagnostics, and warmup in Python and mathematics", "Core LLM concepts and embeddings", "Advanced prompt engineering and APIs (OpenAI, Cohere, etc.)", "Retrieval-augmented generation (vector stores, retrieval logic, embedding models)", "Agent systems with LangChain and AutoGen, with memory integration", "Multi-agent workflows for complex tasks", "Multimodal inputs (optional)", "Final project: end-to-end agent development"]}
+      ],
+      "practical_components": ["Final project: a fully working AI agent, GitHub-ready and deployable"],
+      "instructor_ids": ["I15"], "accreditation": [], "accreditation_source": null,
+      "career_outcomes": [], "tools": ["Python", "OpenAI API", "Cohere", "LangChain", "AutoGen", "n8n"], "deliverables": ["Working AI agent project"],
+      "notes": ["Interactive weekly sessions with recorded materials."]
+    },
+    {
+      "course_id": "AA-012", "title_en": "Software Testing (ITIDA Accredited Track 01)", "source_doc": "portfolio_pdf",
+      "department": "Software", "format": null, "venue": null,
+      "duration_hours": 100, "skill_level": null, "language": null, "prerequisites": [],
+      "target_audience": ["Final-year university students preparing to enter the job market"],
+      "summary": "AI-driven, cloud-native and enterprise-grade testing skills for the modern software delivery landscape.",
+      "learning_outcomes": [],
+      "modules": [
+        {"title": "Advanced AI & Agentic Testing", "topics": ["Agentic Test Generation: Natural Language to Playwright / Cypress", "Self-Healing Automation Scripts", "AI-Powered Defect Root-Cause Analysis", "Predictive Analytics for High-Risk Module Identification"]},
+        {"title": "Modern Automation & Infrastructure", "topics": ["Shift-Left Integration via GitHub Actions", "Containerized Testing Environments: Dockerized Test Grids", "Cloud-Native Testing: AWS Device Farm / BrowserStack", "Visual Regression Testing"]},
+        {"title": "Deep-Tech & Performance Testing", "topics": ["Contract Testing for Microservices: Pact / Postman", "Load & Scalability Profiling: JMeter / k6", "Security-First QA & DevSecOps", "Synthetic Data Generation for Privacy-Compliant Testing"]},
+        {"title": "Specialized Domain Validation", "topics": ["Accessibility Auditing: Lighthouse / Axe-core", "Mobile Automation: Appium / Flutter Integration Testing", "Cross-Browser & Cross-Platform Compatibility Matrixing"]},
+        {"title": "QA Strategy & Governance", "topics": ["API Reliability & Chaos Engineering Basics", "Risk-Based Testing (RBT) Frameworks", "Test Data Management (TDM) & Masking Strategies"]}
+      ],
+      "practical_components": ["Capstone: an AI-augmented test suite and automation framework for a real-world application"],
+      "instructor_ids": [], "accreditation": ["ITIDA (as stated in the portfolio)"], "accreditation_source": "portfolio_pdf",
+      "career_outcomes": ["Junior QA Engineer", "Automation Engineer", "DevSecOps QA roles"],
+      "tools": ["Playwright", "Cypress", "Appium", "Docker", "GitHub Actions", "k6", "JMeter", "Pact", "Axe-core", "Lighthouse", "BrowserStack"],
+      "deliverables": ["AI Test Plan & Automation Repo", "Defect Intelligence Report", "CI/CD Pipeline Configuration", "ITI Completion Certificate (per the portfolio)"], "notes": []
+    },
+    {
+      "course_id": "AA-013", "title_en": "Flutter Development (ITIDA Accredited Track 02)", "source_doc": "portfolio_pdf",
+      "department": "Software", "format": null, "venue": null,
+      "duration_hours": 120, "skill_level": null, "language": null, "prerequisites": [],
+      "target_audience": ["Final-year university students preparing to enter the job market"],
+      "summary": "Advanced Flutter track: on-device AI, high-performance rendering, enterprise infrastructure and professional DevOps for junior-ready mobile engineers.",
+      "learning_outcomes": [],
+      "modules": [
+        {"title": "Advanced AI & Intelligence", "topics": ["On-Device LLM Integration", "Vector Databases & Semantic Local Search", "Edge ML Inference: TFLite / Vision AI", "Natural Language UI: Generative UX Patterns"]},
+        {"title": "High-Performance Engineering", "topics": ["WebAssembly (WASM) for High-Performance Web", "Impeller Engine Optimization & Shader Warmup", "Background Isolate Orchestration", "Rive State Machines: Interactive Micro-Animations"]},
+        {"title": "Enterprise-Grade Infrastructure", "topics": ["Server-Driven UI", "Offline-First Data Sync: PowerSync / Drift", "OTA Updates: Shorebird Code Push", "Feature Flagging & Remote Config Management"]},
+        {"title": "Professional DevOps & Security", "topics": ["Automated Visual Regression: Golden Testing", "Hardware-Backed Security: Secure Enclave / Biometrics", "Advanced Observability: Perf-Tracing & Memory Profiling", "CI/CD Build Flavors: Dev / Staging / Prod"]},
+        {"title": "System Architecture", "topics": ["Native Interop: Dart FFI / Rust Bridge", "Micro-Frontend Architecture: Package-Based Modularization"]}
+      ],
+      "practical_components": ["Capstone: production-grade cross-platform mobile app with on-device AI, offline-first sync, OTA updates and automated CI/CD"],
+      "instructor_ids": [], "accreditation": ["ITIDA (as stated in the portfolio)"], "accreditation_source": "portfolio_pdf",
+      "career_outcomes": ["Junior Flutter Developer", "Mobile AI Engineer"],
+      "tools": ["Flutter & Dart", "Firebase", "TFLite", "Shorebird", "PowerSync", "Rive", "WASM", "GitHub Actions", "Dart FFI", "Rust Bridge"],
+      "deliverables": ["Capstone App Repository", "AI Integration Showcase", "Release & OTA Runbook", "ITI Completion Certificate (per the portfolio)"], "notes": []
+    },
+    {
+      "course_id": "AA-014", "title_en": "Data Engineering (ITIDA Accredited Track 03)", "source_doc": "portfolio_pdf",
+      "department": "Data & AI", "format": null, "venue": null,
+      "duration_hours": null, "skill_level": null, "language": null, "prerequisites": [],
+      "target_audience": ["Final-year university students preparing to enter the job market"],
+      "summary": "Design modern data pipelines, work with distributed systems and build scalable data platforms with industry-standard tools.",
+      "learning_outcomes": ["Build reliable batch and streaming pipelines that are repeatable, testable and fault tolerant", "Model and serve trusted data with lineage, quality controls and documentation", "Operate modern platforms: orchestration, cloud services, containers, monitoring, CI/CD", "Support analytics and AI with clean, governed data products"],
+      "modules": [
+        {"title": "Curriculum map (20 modules)", "topics": ["Foundations of Data Engineering & the Modern Data Stack", "Distributed Systems Fundamentals", "Advanced SQL for Data Engineering", "Python for Data Engineering", "Data Modeling & Database Design", "ETL vs. ELT & Pipeline Design Patterns", "Data Orchestration with Apache Airflow", "Big Data Processing with Apache Spark I", "Big Data Processing with Apache Spark II", "Data Lakes & Lakehouse Architecture", "Cloud Data Platforms", "Streaming Data & Real-Time Pipelines", "Analytics Engineering with dbt", "Master Data Management & Integration Patterns", "Data Quality, Governance & Security", "Healthcare Data Interoperability & Standards", "DataOps, CI/CD & Infrastructure as Code", "NoSQL & Alternative Data Stores", "MLOps & Feature Pipelines for Data Engineers", "Capstone Project & Certification Preparation"]}
+      ],
+      "practical_components": ["Capstone: end-to-end data platform that ingests, transforms, validates and serves data, with orchestration, monitoring and deployment workflow"],
+      "instructor_ids": [], "accreditation": ["ITIDA (as stated in the portfolio)"], "accreditation_source": "portfolio_pdf",
+      "career_outcomes": ["Junior Data Engineer", "ETL Developer", "Analytics Engineer", "Data Platform Engineer"],
+      "tools": ["Python", "SQL", "Apache Airflow", "Apache Spark", "Kafka", "dbt", "Docker", "Terraform", "AWS / Azure / GCP"],
+      "deliverables": ["Data Pipeline Repository", "Architecture & Data Model", "Monitoring & Quality Report", "ITI Completion Certificate (per the portfolio)"],
+      "notes": ["Duration not stated. The portfolio total (560+ hours over 5 programs) minus the other four tracks (460) suggests about 100, but that is an inference."]
+    },
+    {
+      "course_id": "AA-015", "title_en": "Full Stack Development: .NET & React (ITIDA Accredited Track 04)", "source_doc": "portfolio_pdf",
+      "department": "Software", "format": null, "venue": null,
+      "duration_hours": 140, "skill_level": null, "language": null, "prerequisites": [],
+      "target_audience": ["Final-year university students preparing to enter the job market"],
+      "summary": "The most comprehensive track in the portfolio: backend (.NET) and frontend (React) with real deployment.",
+      "learning_outcomes": [],
+      "modules": [
+        {"title": "Web Fundamentals & REST Principles", "topics": ["HTTP/HTTPS, REST principles, authentication methods"]},
+        {"title": "C# & .NET Core Development", "topics": ["C# & .NET Fundamentals: OOP, LINQ, async programming", "ASP.NET Core Web API: controllers, middleware, routing, versioning", "Database Design & EF Core: migrations, repository pattern"]},
+        {"title": "React 18 & TypeScript Frontend", "topics": ["React Fundamentals: components, JSX, hooks, lifecycle", "State Management: Redux Toolkit or Zustand", "Frontend Routing & Forms: React Router, validation", "API Integration & Error Handling: Axios, interceptors"]},
+        {"title": "Authentication, Testing & Security", "topics": ["JWT, Identity, role-based access control", "API testing with xUnit; frontend testing with Jest + Testing Library"]},
+        {"title": "Deployment: IIS & Azure", "topics": ["IIS configuration and Azure App Service overview", "Capstone application: full-stack project from design to deployment"]}
+      ],
+      "practical_components": ["Capstone: production-ready full-stack application with documented API, deployed backend and React frontend"],
+      "instructor_ids": [], "accreditation": ["ITIDA (as stated in the portfolio)"], "accreditation_source": "portfolio_pdf",
+      "career_outcomes": ["Junior Full Stack Developer", ".NET Developer", "Frontend Developer"],
+      "tools": [".NET 8", "C#", "React 18", "TypeScript", "SQL Server", "EF Core", "Azure"],
+      "deliverables": ["Full-Stack Capstone Repo", "API Documentation (Swagger)", "Deployment Runbook", "ITI Completion Certificate (per the portfolio)"], "notes": []
+    },
+    {
+      "course_id": "AA-016", "title_en": "Data Science, AI & Machine Learning (ITIDA Accredited Track 05)", "source_doc": "portfolio_pdf",
+      "department": "Data & AI", "format": null, "venue": null,
+      "duration_hours": 100, "skill_level": null, "language": null, "prerequisites": [],
+      "target_audience": ["Final-year university students preparing to enter the job market"],
+      "summary": "Goes beyond classical ML: LLM fine-tuning, RAG systems, scalable inference APIs and production AI pipelines.",
+      "learning_outcomes": [],
+      "modules": [
+        {"title": "Vector Databases & Semantic Search", "topics": ["Applied retrieval for ML feature lookup", "Hybrid Data Connectors", "LLM-Based Data Extraction & Annotation", "Feature Stores & Data Lineage"]},
+        {"title": "RAG Systems & LLM Fine-Tuning", "topics": ["Building and evaluating RAG architectures", "Fine-tuning with PEFT and LoRA", "Object-Oriented Design for ML Systems", "Model Serialization: ONNX and TensorRT"]},
+        {"title": "Agentic Workflows & AI Orchestration", "topics": ["Multi-agent systems with tool use, memory, and planning", "LLM Evaluation: Ragas, G-Eval, custom metrics", "LLM Cost & Guardrail Management"]},
+        {"title": "MLOps CI/CD & Observability", "topics": ["MLOps CI/CD Pipelines", "AI Observability & Drift Detection", "Workflow Orchestration: Airflow, Prefect, Metaflow"]},
+        {"title": "Scalable Inference & Deployment", "topics": ["Quantization & Model Optimization (INT8/FP16, pruning)", "Scalable Inference APIs: FastAPI and BentoML", "GPU-Accelerated Containerization: Docker and Kubernetes", "Distributed Training & Infrastructure as Code (Terraform)"]}
+      ],
+      "practical_components": ["Capstone: trained, evaluated and production-deployed ML or LLM system with live demo and research presentation"],
+      "instructor_ids": [], "accreditation": ["ITIDA (as stated in the portfolio)"], "accreditation_source": "portfolio_pdf",
+      "career_outcomes": ["Junior Data Scientist", "ML Engineer", "AI Research Engineer"],
+      "tools": ["Python", "scikit-learn", "TensorFlow / Keras", "LangChain", "ONNX", "FastAPI", "BentoML", "Ragas", "MLflow", "Docker", "Airflow", "Jupyter"],
+      "deliverables": ["End-to-End ML Pipeline Repo", "Deployed Inference API", "Model Evaluation & Observability Report", "ITI Completion Certificate (per the portfolio)"], "notes": []
+    }
+  ]
+}
