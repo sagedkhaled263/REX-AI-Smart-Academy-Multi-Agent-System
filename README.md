@@ -24,7 +24,7 @@ The project is a functional prototype (MVP) covering course recommendation, tend
 |---|-------|--------------|
 | 1 | **REX Assistant** | Course recommendation chatbot for potential students (leads) |
 | 2 | **Educational RFP & Tender Research Agent** | Discovers education and training tenders in Egypt and Saudi Arabia |
-| 3 | **Curriculum Research & Accreditation Alignment Agent** | Researches, designs, and evaluates training curricula |
+| 3 | **Curriculum Research & Accreditation Alignment Agent** | Researches, designs, and evaluates training curriculam |
 | 4 | **Educational Content & Document Generation Agent** | Generates structured training documents as PDFs |
 | 5 | **AI Marketing Agent** | Generates marketing campaigns and promotional content for courses |
 
