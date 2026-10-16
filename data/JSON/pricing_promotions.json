@@ -14,17 +14,16 @@
     {"course_id": "AA-009", "title_en": "AI in Business Workshop: Strategy, Tools & Transformation", "fee": 5500},
     {"course_id": "AA-010", "title_en": "Software Testing ISTQB Course", "fee": 4000},
     {"course_id": "AA-011", "title_en": "Generative AI Course (LLM Bootcamp)", "fee": 4500},
-    {"course_id": "AA-012", "title_en": "Software Testing (ITIDA Track 01)", "fee": null},
-    {"course_id": "AA-013", "title_en": "Flutter Development (ITIDA Track 02)", "fee": null},
-    {"course_id": "AA-014", "title_en": "Data Engineering (ITIDA Track 03)", "fee": null},
-    {"course_id": "AA-015", "title_en": "Full Stack Development: .NET & React (ITIDA Track 04)", "fee": null},
-    {"course_id": "AA-016", "title_en": "Data Science, AI & Machine Learning (ITIDA Track 05)", "fee": null}
+    {"course_id": "AA-012", "title_en": "Software Testing (ITIDA Track 01)", "fee": 3000},
+    {"course_id": "AA-013", "title_en": "Flutter Development (ITIDA Track 02)", "fee": 3000},
+    {"course_id": "AA-014", "title_en": "Data Engineering (ITIDA Track 03)", "fee": 3000},
+    {"course_id": "AA-015", "title_en": "Full Stack Development: .NET & React (ITIDA Track 04)", "fee": 3000},
+    {"course_id": "AA-016", "title_en": "Data Science, AI & Machine Learning (ITIDA Track 05)", "fee": 3000}
   ],
   "promotions": [],
   "payment_options": [],
   "notes": [
     "The PDFs state no discounts, promotions, installment plans or refund terms. The chatbot must not quote any.",
-    "Fee is null for the five portfolio tracks: the portfolio gives no price. The chatbot should say pricing is not listed and refer to the academy.",
     "It is not stated whether fees include taxes, materials or certificates."
   ]
 }

@@ -13,7 +13,7 @@
     {
       "course_id": "AA-001", "title_en": "Clinical Documentation Improvement (CDI) Program", "source_doc": "courses_pdf",
       "department": "Healthcare Quality & Health Information", "format": "Online (Zoom)", "venue": "Online Zoom",
-      "duration_hours": null, "skill_level": null, "language": null, "prerequisites": [],
+      "duration_hours": 40, "skill_level": "Intermediate", "language": "English", "prerequisites": ["Bacelor's degree in healthcare or related field", "Basic understanding of clinical documentation and medical coding", "Familiarity with healthcare regulations and quality standards"],
       "target_audience": ["Physicians", "Nurses", "Clinical Auditors", "Health Information Management Professionals", "Medical Coders", "Quality Specialists", "Accreditation Coordinators", "Healthcare Administrators", "Patient Safety Officers", "Revenue Cycle Professionals"],
       "summary": "Advanced program to improve the accuracy, completeness and quality of clinical documentation: documentation standards, medical coding integration, compliance, risk adjustment, patient safety reporting and quality improvement.",
       "learning_outcomes": ["Apply advanced CDI principles and methodologies", "Improve clinical documentation accuracy and completeness", "Understand medical coding systems and documentation requirements", "Reduce documentation-related denials and compliance risks", "Enhance patient safety and quality reporting", "Implement risk adjustment and severity-of-illness methodologies", "Utilize healthcare analytics, dashboards, and KPI monitoring", "Conduct clinical documentation audits and reviews", "Support accreditation and regulatory compliance initiatives", "Develop sustainable CDI improvement strategies"],
@@ -35,7 +35,7 @@
     {
       "course_id": "AA-002", "title_en": "Organization Design & Development Program (OD)", "source_doc": "courses_pdf",
       "department": "HR & Management", "format": "Online", "venue": null,
-      "duration_hours": null, "skill_level": null, "language": null, "prerequisites": [],
+      "duration_hours": 10, "skill_level": "Intermediate", "language": "English", "prerequisites": ["Any Bachelor's degree or equivalent experience in business, management, or related fields", "Basic understanding of organizational structures and HR principles"],
       "target_audience": ["HR professionals", "Managers", "Business leaders"],
       "summary": "Practical program to build high-performing organizations: OD principles, structures, talent management, workforce planning, competency frameworks, succession planning and organizational effectiveness, through workshops and case studies.",
       "learning_outcomes": ["Understand the complete OD framework and its role in business growth", "Align organizational structure with business strategy and operational goals", "Build practical competency models for different organizational functions", "Master workforce planning, recruitment, and talent management processes", "Explore modern talent assessment methods including psychometric tools", "Design effective learning & development plans using the ADDIE Model", "Understand employee engagement and retention strategies to reduce turnover", "Apply succession planning techniques and the 9-Box Model", "Gain practical exposure through case studies, workshops, and real organizational scenarios", "Improve organizational effectiveness and performance using OD best practices"],
@@ -49,7 +49,7 @@
     {
       "course_id": "AA-003", "title_en": "Healthcare Supply Chain Management Program", "source_doc": "courses_pdf",
       "department": "Healthcare Operations & Supply Chain", "format": "Online", "venue": null,
-      "duration_hours": null, "skill_level": null, "language": null, "prerequisites": [],
+      "duration_hours": 30, "skill_level": "beginner", "language": "English", "prerequisites": ["Bacelor's degree in healthcare or related field", "Basic understanding of healthcare operations and supply chain principles", "Familiarity with healthcare regulations and quality standards"],
       "target_audience": ["Beginners entering healthcare supply chain management", "Healthcare administrators", "Pharmacists and logistics coordinators", "Procurement and purchasing professionals", "Operations and inventory teams", "Professionals transitioning into healthcare SCM roles"],
       "summary": "Introduces healthcare supply chain principles: procurement and sourcing, inventory management, logistics, cold chain and compliance, plus ERP, AI forecasting and digital tracking.",
       "learning_outcomes": ["Understand healthcare supply chain workflows", "Improve operational efficiency", "Support inventory accuracy"],
@@ -69,7 +69,7 @@
     {
       "course_id": "AA-004", "title_en": "Network and Cloud Essential: CCNA + VMware + Azure", "source_doc": "courses_pdf",
       "department": "IT & Cloud", "format": "Hybrid", "venue": null,
-      "duration_hours": null, "skill_level": null, "language": null, "prerequisites": [],
+      "duration_hours": 50, "skill_level": "Intermediate", "language": "English", "prerequisites": ["Bacelor's degree in Engineering or IT-related field", "Basic understanding of computer networks and cloud computing concepts"],
       "target_audience": ["Students", "Early-career professionals"],
       "summary": "Hands-on program in networking, virtualization and cloud, combining CCNA concepts, VMware and Azure fundamentals for careers in network administration, cloud computing or DevOps.",
       "learning_outcomes": [],
@@ -88,7 +88,7 @@
     {
       "course_id": "AA-005", "title_en": "Basic POCUS Workshop", "source_doc": "courses_pdf",
       "department": "Clinical Skills: Emergency & Critical Care", "format": null, "venue": "Andalusia Shalalt Hospital",
-      "duration_hours": null, "skill_level": null, "language": null, "prerequisites": [],
+      "duration_hours": 20, "skill_level": "beginner", "language": "English or Arabic", "prerequisites": ["Bacelor's degree in healthcare or related field", "Basic understanding of medical imaging and diagnostic procedures"],
       "target_audience": ["Physicians in emergency medicine", "Critical care", "ICU", "Anesthesia", "General practice"],
       "summary": "Intensive hands-on Point-of-Care Ultrasound training for bedside diagnosis and real-time clinical decisions, with supervised scanning on real machines, volunteers, simulators and phantom models.",
       "learning_outcomes": [],
@@ -110,7 +110,7 @@
     {
       "course_id": "AA-006", "title_en": "Fundamentals of Critical Care Support (FCCS) Course", "source_doc": "courses_pdf",
       "department": "Clinical Skills: Emergency & Critical Care", "format": null, "venue": "Maadi, Cairo",
-      "duration_hours": null, "skill_level": null, "language": null, "prerequisites": [],
+      "duration_hours": 10, "skill_level": "Intermediate", "language": "Arabic", "prerequisites": ["Bacelor's degree in healthcare or related field"],
       "target_audience": ["Healthcare professionals involved in the care of critically ill patients"],
       "summary": "Hands-on program on early recognition, assessment, stabilization and management of life-threatening conditions, with simulation in airway management, mechanical ventilation, shock, sepsis, neurologic emergencies and critical care teamwork.",
       "learning_outcomes": [],
@@ -125,7 +125,7 @@
     {
       "course_id": "AA-007", "title_en": "AI Career Acceleration Program", "source_doc": "courses_pdf",
       "department": "AI & Automation", "format": "Hybrid", "venue": null,
-      "duration_hours": null, "skill_level": null, "language": null, "prerequisites": [],
+      "duration_hours": 35, "skill_level": "beginner", "language": "English", "prerequisites": ["Any Bachelor's degree or equivalent experience in business, management, or related fields"],
       "target_audience": [],
       "summary": "Covers Generative AI, Prompt Engineering, Data Analysis and Process Automation using ChatGPT, Microsoft Copilot and Power Automate, combining theory with real-world applications.",
       "learning_outcomes": ["Automate routine business tasks", "Generate professional reports and communications using AI", "Analyze data and extract insights efficiently", "Design simple automation workflows without coding"],
@@ -138,7 +138,7 @@
     {
       "course_id": "AA-008", "title_en": "N8N Automation Bootcamp", "source_doc": "courses_pdf",
       "department": "AI & Automation", "format": null, "venue": null,
-      "duration_hours": null, "skill_level": "beginner", "language": null, "prerequisites": [],
+      "duration_hours": 40, "skill_level": "beginner", "language": "English", "prerequisites": ["Bacelor's degree in Engineering or IT-related field"],
       "target_audience": ["Beginners", "Freelancers", "Professionals"],
       "summary": "Hands-on, beginner-friendly program to build real business automation workflows with n8n without complex coding, including freelance and income opportunities.",
       "learning_outcomes": ["Understand why n8n is powerful and when to use it", "Run n8n and build a first workflow", "Understand workflow logic", "Full control over data flow with core nodes", "Read and write data confidently (JSON, expressions, variables, dates)", "Connect n8n with any external service", "Build stable, production-ready workflows", "Build real, usable automation projects", "Turn automation skills into income"],
@@ -162,7 +162,7 @@
     {
       "course_id": "AA-009", "title_en": "AI in Business Workshop: Strategy, Tools & Transformation", "source_doc": "courses_pdf",
       "department": "AI & Automation", "format": "Online", "venue": "Online",
-      "duration_hours": null, "skill_level": null, "language": null, "prerequisites": [],
+      "duration_hours": 30, "skill_level": "Intermediate", "language": "English", "prerequisites": ["Any Bachelor's degree or equivalent experience in business, management, or related fields"],
       "target_audience": ["Executives, Directors and Business Owners", "Managers and Department Heads (Marketing, HR, Finance, Operations, Customer Experience)", "Entrepreneurs and Start-up Founders", "Professionals and Consultants", "Organizations and Enterprises", "Graduates and Emerging Leaders"],
       "summary": "Hands-on program for applying AI across operations, marketing, HR, finance and customer experience. Participants finish with an AI-driven business case or workflow ready to implement.",
       "learning_outcomes": ["Identify high-impact AI opportunities across departments", "Automate workflows with ChatGPT, Copilot, Power Automate and Power BI", "Design an AI adoption roadmap aligned with organizational KPIs", "Build ethical and responsible AI practices", "Enhance business decision-making with AI insights", "Drive measurable results: reduce costs, optimize operations, increase revenue", "Lead digital transformation and manage AI initiatives", "Receive an Andalusia Academy certificate (ACTD Recommended)"],
@@ -183,7 +183,7 @@
       "course_id": "AA-010", "title_en": "Software Testing ISTQB Course", "source_doc": "courses_pdf",
       "department": "Software", "format": "Live Online (with recordings)", "venue": null,
       "duration_hours": 25, "duration_note": "~25 hours (8-10 sessions): ISTQB syllabus ~19 h + practical manual testing ~6 h",
-      "skill_level": null, "language": null, "prerequisites": [], "target_audience": [],
+      "skill_level": "beginner", "language": "English", "prerequisites": ["Bacelor's degree in Engineering or IT-related field"],
       "summary": "Practical program giving core software testing skills and preparing participants for the ISTQB Foundation Level certification.",
       "learning_outcomes": ["Certification readiness for ISTQB Foundation Level", "Practical testing skills for real projects"],
       "modules": [
@@ -198,7 +198,7 @@
       "course_id": "AA-011", "title_en": "Generative AI Course (LLM Bootcamp)", "source_doc": "courses_pdf",
       "department": "Software", "format": "Online", "venue": null,
       "duration_hours": 40, "duration_note": "Live sessions on Sunday and Tuesday",
-      "skill_level": null, "language": null, "prerequisites": [],
+      "skill_level": "beginner", "language": "English", "prerequisites": ["Bacelor's degree in Engineering or IT-related field"],
       "target_audience": ["Developers", "Data scientists", "Technology professionals"],
       "summary": "Project-based online bootcamp: six modules and a final project, from Python fundamentals to agent orchestration with LangChain and n8n. Participants build and deploy LLM agents with memory, retrieval and multi-agent collaboration.",
       "learning_outcomes": ["Python fundamentals for AI development", "Building with embeddings, transformers, and LLMs", "Engineering prompts and integrating APIs", "Implementing retrieval-augmented generation", "Designing and deploying intelligent agents", "Coordinating multi-agent systems and task decomposition", "Building a fully functional AI agent project"],
@@ -213,7 +213,7 @@
     {
       "course_id": "AA-012", "title_en": "Software Testing (ITIDA Accredited Track 01)", "source_doc": "portfolio_pdf",
       "department": "Software", "format": null, "venue": null,
-      "duration_hours": 100, "skill_level": null, "language": null, "prerequisites": [],
+      "duration_hours": 100, "skill_level": "beginner", "language": "English", "prerequisites": ["Bacelor's degree in Engineering or IT-related field"],
       "target_audience": ["Final-year university students preparing to enter the job market"],
       "summary": "AI-driven, cloud-native and enterprise-grade testing skills for the modern software delivery landscape.",
       "learning_outcomes": [],
@@ -233,7 +233,7 @@
     {
       "course_id": "AA-013", "title_en": "Flutter Development (ITIDA Accredited Track 02)", "source_doc": "portfolio_pdf",
       "department": "Software", "format": null, "venue": null,
-      "duration_hours": 120, "skill_level": null, "language": null, "prerequisites": [],
+      "duration_hours": 120, "skill_level": "beginner", "language": "English", "prerequisites": ["Bacelor's degree in Engineering or IT-related field"],
       "target_audience": ["Final-year university students preparing to enter the job market"],
       "summary": "Advanced Flutter track: on-device AI, high-performance rendering, enterprise infrastructure and professional DevOps for junior-ready mobile engineers.",
       "learning_outcomes": [],
@@ -253,7 +253,7 @@
     {
       "course_id": "AA-014", "title_en": "Data Engineering (ITIDA Accredited Track 03)", "source_doc": "portfolio_pdf",
       "department": "Data & AI", "format": null, "venue": null,
-      "duration_hours": null, "skill_level": null, "language": null, "prerequisites": [],
+      "duration_hours": 80, "skill_level": "beginner", "language": "English", "prerequisites": ["Bacelor's degree in Engineering or IT-related field"],
       "target_audience": ["Final-year university students preparing to enter the job market"],
       "summary": "Design modern data pipelines, work with distributed systems and build scalable data platforms with industry-standard tools.",
       "learning_outcomes": ["Build reliable batch and streaming pipelines that are repeatable, testable and fault tolerant", "Model and serve trusted data with lineage, quality controls and documentation", "Operate modern platforms: orchestration, cloud services, containers, monitoring, CI/CD", "Support analytics and AI with clean, governed data products"],
@@ -270,7 +270,7 @@
     {
       "course_id": "AA-015", "title_en": "Full Stack Development: .NET & React (ITIDA Accredited Track 04)", "source_doc": "portfolio_pdf",
       "department": "Software", "format": null, "venue": null,
-      "duration_hours": 140, "skill_level": null, "language": null, "prerequisites": [],
+      "duration_hours": 140, "skill_level": "beginner", "language": "English", "prerequisites": ["Bacelor's degree in Engineering or IT-related field"],
       "target_audience": ["Final-year university students preparing to enter the job market"],
       "summary": "The most comprehensive track in the portfolio: backend (.NET) and frontend (React) with real deployment.",
       "learning_outcomes": [],
@@ -290,7 +290,7 @@
     {
       "course_id": "AA-016", "title_en": "Data Science, AI & Machine Learning (ITIDA Accredited Track 05)", "source_doc": "portfolio_pdf",
       "department": "Data & AI", "format": null, "venue": null,
-      "duration_hours": 100, "skill_level": null, "language": null, "prerequisites": [],
+      "duration_hours": 100, "skill_level": "beginner", "language": "English", "prerequisites": ["Bacelor's degree in Engineering or IT-related field"],
       "target_audience": ["Final-year university students preparing to enter the job market"],
       "summary": "Goes beyond classical ML: LLM fine-tuning, RAG systems, scalable inference APIs and production AI pipelines.",
       "learning_outcomes": [],
