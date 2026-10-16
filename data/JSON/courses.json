@@ -72,7 +72,7 @@
       "duration_hours": 50, "skill_level": "Intermediate", "language": "English", "prerequisites": ["Bacelor's degree in Engineering or IT-related field", "Basic understanding of computer networks and cloud computing concepts"],
       "target_audience": ["Students", "Early-career professionals"],
       "summary": "Hands-on program in networking, virtualization and cloud, combining CCNA concepts, VMware and Azure fundamentals for careers in network administration, cloud computing or DevOps.",
-      "learning_outcomes": [],
+      "learning_outcomes": ["Learn the knowledge and skills to design, implement and manage computer networks", "Gain practical experience in virtualization using VMware", "Understand cloud computing concepts and deploy resources on Microsoft Azure", "Develop a portfolio-ready capstone project integrating networking, virtualization and cloud"],
       "modules": [
         {"title": "Networking Fundamentals (CCNA Concepts)", "topics": ["Introduction to Networking & Types of Networks", "OSI Model and TCP/IP Protocol Suite", "Network Devices: Routers, Switches, Hubs", "IP Addressing and Subnetting", "Routing Basics: Static & Dynamic Routing", "Switching & VLAN Configuration", "Troubleshooting Network Issues", "Hands-on Labs: Network topology simulations"]},
         {"title": "Virtualization (VMware)", "topics": ["Introduction to Virtualization Concepts", "Setting up VMware environment", "Creating and managing Virtual Machines (VMs)", "Configuring virtual networks within VMs", "Virtual Lab Building for practice", "Hands-on Labs: Deploy multiple VMs and simulate networks"]},
@@ -91,7 +91,7 @@
       "duration_hours": 20, "skill_level": "beginner", "language": "English or Arabic", "prerequisites": ["Bacelor's degree in healthcare or related field", "Basic understanding of medical imaging and diagnostic procedures"],
       "target_audience": ["Physicians in emergency medicine", "Critical care", "ICU", "Anesthesia", "General practice"],
       "summary": "Intensive hands-on Point-of-Care Ultrasound training for bedside diagnosis and real-time clinical decisions, with supervised scanning on real machines, volunteers, simulators and phantom models.",
-      "learning_outcomes": [],
+      "learning_outcomes": ["Understand the principles of Point-of-Care Ultrasound (POCUS)", "Perform basic ultrasound examinations under supervision", "Interpret ultrasound images in a clinical context", "Apply POCUS in emergency and critical care settings"],
       "modules": [
         {"title": "1. Physics & Knobology", "topics": ["Ultrasound frequency, resolution & penetration", "Probe types and selection", "Ultrasound modes and machine settings", "Image optimization techniques", "Ultrasound artifacts and interpretation"]},
         {"title": "2. FAST Examination", "topics": ["Full trauma ultrasound protocol", "Subcostal, hepatorenal, splenorenal & suprapubic views", "Positive vs. negative FAST interpretation", "Patient positioning techniques", "Common pitfalls in trauma scanning"]},
@@ -113,7 +113,7 @@
       "duration_hours": 10, "skill_level": "Intermediate", "language": "Arabic", "prerequisites": ["Bacelor's degree in healthcare or related field"],
       "target_audience": ["Healthcare professionals involved in the care of critically ill patients"],
       "summary": "Hands-on program on early recognition, assessment, stabilization and management of life-threatening conditions, with simulation in airway management, mechanical ventilation, shock, sepsis, neurologic emergencies and critical care teamwork.",
-      "learning_outcomes": [],
+      "learning_outcomes": ["Learn to recognize and assess critically ill patients", "Apply evidence-based interventions for acute respiratory failure, shock, and life-threatening infections", "Demonstrate proficiency in mechanical ventilation management", "Understand the principles of critical care in infants and children", "Develop skills in neurologic support and monitoring oxygen balance", "Implement effective teamwork and communication in critical care scenarios"],
       "modules": [
         {"title": "First Day (theory)", "topics": ["Recognition and Assessment of the Seriously Ill Patient", "Diagnosis and Management of Acute Respiratory Failure", "Management of Life-Threatening Electrolyte and Metabolic Disturbances", "Mechanical Ventilation 1", "Special Considerations in Critical Care", "Diagnosis and Management of Shock", "Basic Trauma and Burn Support"]},
         {"title": "Second Day (theory)", "topics": ["Mechanical Ventilation 2", "Neurologic Support", "Monitoring Oxygen Balance and Acid-Base Status", "Critical Care in Infants and Children", "Acute Coronary Syndromes", "Life-Threatening Infections: Diagnosis and Antimicrobial Therapy Selection"]}
