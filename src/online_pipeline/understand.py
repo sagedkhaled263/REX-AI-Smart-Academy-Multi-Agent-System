@@ -11,7 +11,7 @@ LANGUAGES = {"English", "Arabic"}
 HISTORY_TURNS = 6
 
 SYSTEM = """You prepare a search for the course assistant of Andalusia Academy. Read the conversation and return JSON only, with two keys:
-- "search_query": a short, standalone English search query for the course catalogue that captures what the lead wants now. Resolve words like "it" or "that course" using earlier messages. Translate Arabic into English.
+- "search_query": a short, standalone English search query for the course catalogue that captures what the lead wants now. Resolve words like "it" or "that course" using earlier messages. If the latest message asks about something new, such as how to contact the academy, make the query about that new thing only. Translate Arabic into English.
 - "constraints": an object holding only the keys the lead has clearly stated:
     "skill_level": "Beginner" or "Intermediate" or "Advanced"
     "max_price_egp": a number, the most the lead can pay in Egyptian pounds

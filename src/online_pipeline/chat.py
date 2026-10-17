@@ -1,7 +1,7 @@
 """The REX Assistant in the terminal.
 
 Run from the repo root:  python -m src.online_pipeline.chat
-Commands while chatting:  /debug  show or hide what was searched,  /quit  leave.
+Commands while chatting:  /debug  show or hide what was searched,  /quit (or /end, /exit)  leave.
 
 Each turn: understand the message -> search the vector store -> write the reply from what was found.
 """
@@ -12,7 +12,6 @@ from .answer import answer
 from .retrieval import known_values, retrieve
 from .understand import understand
 
-N_RESULTS = 8
 GREETING = "Hello, I'm REX from Andalusia Academy. Tell me what you'd like to learn.\nمرحباً، أنا REX من أكاديمية أندلسية. أخبرني ماذا تريد أن تتعلم."
 
 
@@ -20,7 +19,7 @@ def respond(history: list[dict], message: str, embed, llm, departments: list[str
     """Add the lead's message to the history, add the reply to it, and return (reply, plan, retrieval)."""
     history.append({"role": "user", "content": message})
     plan = understand(history, llm, departments)
-    retrieval = retrieve(plan["search_query"], embed, plan["constraints"], n_results=N_RESULTS, store_dir=store_dir)
+    retrieval = retrieve(plan["search_query"], embed, plan["constraints"], store_dir=store_dir)
     reply = answer(history, retrieval, llm)
     history.append({"role": "assistant", "content": reply})
     return reply, plan, retrieval
@@ -45,7 +44,7 @@ def main() -> None:
             continue
         if not sys.stdin.isatty():
             print(message)  # input came from a pipe or file, so show it as if it had been typed
-        if message == "/quit":
+        if message in ("/quit", "/end", "/exit"):
             break
         if message == "/debug":
             debug = not debug
@@ -59,7 +58,7 @@ def main() -> None:
             print(f"REX: Sorry, something went wrong. Please try again.\n[{type(error).__name__}: {str(error)[:400]}]\n")
             continue
         if debug:
-            print(f"[search: {plan['search_query']!r} | filters: {retrieval.applied} | dropped: {retrieval.dropped}]")
+            print(f"[search: {plan['search_query']!r} | filters: {retrieval.applied} | courses: {retrieval.courses}]")
             print(f"[chunks: {', '.join(h['chunk_id'] for h in retrieval.hits)}]")
         print(f"REX: {reply}\n")
 

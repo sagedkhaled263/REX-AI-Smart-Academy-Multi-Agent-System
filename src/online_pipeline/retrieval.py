@@ -1,12 +1,11 @@
-"""Online step 1: search the vector store with the lead's constraints, safely.
+"""Online step 1: find the chunks that answer the lead's message.
 
 Run the demo from the repo root:  python -m src.online_pipeline.retrieval
 
-Two rules protect the answer from filters that hide good courses:
-  1. Only filter on fields that are filled in for every chunk. A field with gaps is skipped,
-     because an empty value would be treated as "does not match".
-  2. If the filters leave no results, drop them one at a time (least important first)
-     and search again, and report what was dropped so the chatbot can say so.
+1. Search the vector store for the chunks closest to the question, limited by the lead's filters.
+2. Keep the best few courses among the chunks found.
+3. For each kept course, add its overview, audience and price/schedule chunks, so the answer
+   always has the basics: what the course is, who it is for, its price, duration and schedule.
 
 `constraints` is a plain dict, for example:
   {"skill_level": "Beginner", "max_price_egp": 5000, "language": "Arabic"}
@@ -19,15 +18,40 @@ import chromadb
 # The index is built by the offline side; the online side only reads it.
 from ..offline_indexing.store import COLLECTION, STORE_DIR
 
+POOL = 24                  # how many chunks to search
+N_COURSES = 3              # how many courses to answer with
+EXTRA_CHUNKS = 2           # matched chunks added per course beyond the basics
+KEY_SECTIONS = ["overview", "audience_prereq", "price_schedule"]
+
+# constraint name -> builder of the Chroma filter clause. Every field used here is filled in for all courses.
+CONSTRAINTS = {
+    "skill_level": lambda v: {"skill_level": v},
+    "max_price_egp": lambda v: {"price_egp": {"$lte": v}},
+    "max_duration_hours": lambda v: {"duration_hours": {"$lte": v}},
+    "department": lambda v: {"department": v},
+    "language": lambda v: {f"language_{v.lower()}": True},
+    "course_id": lambda v: {"course_id": v},
+}
+
+
+@dataclass
+class Retrieval:
+    hits: list[dict]                                 # chunks to answer from, grouped by course
+    applied: dict = field(default_factory=dict)      # filters used in the search
+    courses: list[str] = field(default_factory=list)  # course ids kept, best first
+
+
+def _collection(store_dir: Path):
+    return chromadb.PersistentClient(path=str(store_dir)).get_collection(COLLECTION, embedding_function=None)
+
+
 def search(query: str, embed, n_results: int = 5, where: dict | None = None, store_dir: Path = STORE_DIR) -> list[dict]:
     """Return the closest chunks to `query`, optionally limited by a metadata filter.
 
     `where` uses Chroma filter syntax, e.g. {"$and": [{"skill_level": "Beginner"}, {"price_egp": {"$lte": 5000}}]}.
     A smaller distance means a closer match.
     """
-    client = chromadb.PersistentClient(path=str(store_dir))
-    collection = client.get_collection(COLLECTION, embedding_function=None)
-    result = collection.query(
+    result = _collection(store_dir).query(
         query_embeddings=embed([query], is_query=True),
         n_results=n_results,
         where=where,
@@ -41,78 +65,53 @@ def search(query: str, embed, n_results: int = 5, where: dict | None = None, sto
     ]
 
 
-# constraint name -> (metadata field it relies on, builder of the Chroma filter clause)
-CONSTRAINTS = {
-    "skill_level": ("skill_level", lambda v: {"skill_level": v}),
-    "max_price_egp": ("price_egp", lambda v: {"price_egp": {"$lte": v}}),
-    "max_duration_hours": ("duration_hours", lambda v: {"duration_hours": {"$lte": v}}),
-    "department": ("department", lambda v: {"department": v}),
-    "language": ("language", lambda v: {f"language_{v.lower()}": True}),
-    "course_id": ("course_id", lambda v: {"course_id": v}),
-    "delivery_mode": ("delivery_mode", lambda v: {"delivery_mode": v}),
-}
-# When nothing matches, the first name here is dropped first. Level and language come last
-# because a course at the wrong level or in the wrong language helps a lead less than one
-# that is slightly over budget or longer than asked.
-RELAX_ORDER = ["max_duration_hours", "department", "max_price_egp", "skill_level", "language", "delivery_mode", "course_id"]
-
-GAPS = "this field has gaps in the data, so filtering on it would hide courses"
-NO_MATCH = "no chunks matched with it"
-
-
-@dataclass
-class Retrieval:
-    hits: list[dict]
-    applied: dict = field(default_factory=dict)   # constraints that were used in the search
-    dropped: list[tuple[str, str]] = field(default_factory=list)  # (constraint, reason)
-
-    @property
-    def relaxed(self) -> bool:
-        """True when constraints had to be dropped because nothing matched."""
-        return any(reason == NO_MATCH for _, reason in self.dropped)
-
-
-def complete_fields(store_dir: Path = STORE_DIR) -> set[str]:
-    """Metadata fields present on every chunk in the store."""
-    collection = chromadb.PersistentClient(path=str(store_dir)).get_collection(COLLECTION, embedding_function=None)
-    metadatas = collection.get(include=["metadatas"])["metadatas"]
-    return {key for key in set().union(*metadatas) if all(key in m for m in metadatas)}
+def course_sections(course_id: str, sections: list[str], store_dir: Path = STORE_DIR) -> list[dict]:
+    """Fetch chosen sections of one course directly, with no search."""
+    result = _collection(store_dir).get(
+        where={"$and": [{"course_id": course_id}, {"section": {"$in": sections}}]},
+        include=["documents", "metadatas"],
+    )
+    chunks = [
+        {"chunk_id": cid, "text": text, "metadata": meta, "distance": None}
+        for cid, text, meta in zip(result["ids"], result["documents"], result["metadatas"])
+    ]
+    return sorted(chunks, key=lambda c: sections.index(c["metadata"]["section"]))
 
 
 def known_values(field_name: str, store_dir: Path = STORE_DIR) -> list[str]:
     """Distinct values of a metadata field in the store, e.g. the real department names."""
-    collection = chromadb.PersistentClient(path=str(store_dir)).get_collection(COLLECTION, embedding_function=None)
-    metadatas = collection.get(include=["metadatas"])["metadatas"]
+    metadatas = _collection(store_dir).get(include=["metadatas"])["metadatas"]
     return sorted({m[field_name] for m in metadatas if field_name in m})
 
 
 def to_where(constraints: dict) -> dict | None:
     """Combine constraints into one Chroma `where` filter (None when there are none)."""
-    clauses = [CONSTRAINTS[name][1](value) for name, value in constraints.items()]
+    clauses = [CONSTRAINTS[name](value) for name, value in constraints.items()]
     if not clauses:
         return None
     return clauses[0] if len(clauses) == 1 else {"$and": clauses}
 
 
-def retrieve(query: str, embed, constraints: dict | None = None, n_results: int = 5, store_dir: Path = STORE_DIR) -> Retrieval:
-    """Search with the constraints that are safe to use, relaxing them if nothing matches."""
-    complete = complete_fields(store_dir)
-    active, dropped = {}, []
-    for name, value in (constraints or {}).items():
-        if name not in CONSTRAINTS:
-            dropped.append((name, "unknown constraint"))
-        elif CONSTRAINTS[name][0] not in complete:
-            dropped.append((name, GAPS))
-        else:
-            active[name] = value
+def retrieve(query: str, embed, constraints: dict | None = None, store_dir: Path = STORE_DIR) -> Retrieval:
+    """Find the best courses for the question and return the chunks to answer from."""
+    applied = {name: value for name, value in (constraints or {}).items() if name in CONSTRAINTS}
+    found = search(query, embed, n_results=POOL, where=to_where(applied), store_dir=store_dir)
 
-    while True:
-        hits = search(query, embed, n_results=n_results, where=to_where(active), store_dir=store_dir)
-        if hits or not active:
-            return Retrieval(hits=hits, applied=dict(active), dropped=dropped)
-        name = next((n for n in RELAX_ORDER if n in active), next(iter(active)))
-        dropped.append((name, NO_MATCH))
-        del active[name]
+    ranked = []  # course ids, best matching chunk first
+    for hit in found:
+        if hit["metadata"]["course_id"] not in ranked:
+            ranked.append(hit["metadata"]["course_id"])
+    single = "course_id" in applied  # the lead named one course: answer about it in more depth
+    courses = ranked[: 1 if single else N_COURSES]
+    extras_per_course = 4 if single else EXTRA_CHUNKS
+
+    hits = []
+    for course_id in courses:
+        basics = course_sections(course_id, KEY_SECTIONS, store_dir)
+        taken = {c["chunk_id"] for c in basics}
+        matched = [h for h in found if h["metadata"]["course_id"] == course_id and h["chunk_id"] not in taken]
+        hits += basics + matched[:extras_per_course]
+    return Retrieval(hits=hits, applied=applied, courses=courses)
 
 
 if __name__ == "__main__":
@@ -121,12 +120,11 @@ if __name__ == "__main__":
 
     embed = hash_embedder()
     cases = {
-        "safe filters only": {"skill_level": "Beginner", "max_price_egp": 5000},
-        "field with gaps (format)": {"delivery_mode": "Online", "skill_level": "Beginner"},
-        "nothing matches (Intermediate under 3,000 EGP)": {"skill_level": "Intermediate", "max_price_egp": 3000},
-        "unknown constraint": {"favourite_colour": "blue"},
+        "no filters": ("course for me", {}),
+        "level and budget": ("course for me", {"skill_level": "Beginner", "max_price_egp": 5000}),
+        "nothing fits": ("course for me", {"skill_level": "Intermediate", "max_price_egp": 3000}),
+        "one named course": ("what will I learn", {"course_id": "AA-005"}),
     }
-    for title, constraints in cases.items():
-        r = retrieve("course for me", embed, constraints, n_results=5, store_dir=TEST_STORE_DIR)
-        print(f"\n{title}\n  asked   : {constraints}\n  applied : {r.applied}\n  dropped : {r.dropped}\n  relaxed : {r.relaxed}")
-        print("  hits    :", sorted({h['metadata']['course_id'] for h in r.hits}))
+    for title, (query, constraints) in cases.items():
+        r = retrieve(query, embed, constraints, store_dir=TEST_STORE_DIR)
+        print(f"\n{title}\n  filters : {r.applied}\n  courses : {r.courses}\n  chunks  : {[h['chunk_id'] for h in r.hits]}")

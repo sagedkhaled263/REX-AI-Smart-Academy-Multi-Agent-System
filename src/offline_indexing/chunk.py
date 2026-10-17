@@ -2,6 +2,8 @@
 
 Each course becomes several chunks, one per topic.
 Every chunk starts with the course title and id so it makes sense on its own.
+A fact that is missing in the data is written as "not stated in the academy documents",
+never left out, so the chatbot can tell the lead it is not stated.
 Metadata beyond the basics (chunk_id, doc_type, course_id, section) is added in the next step.
 """
 from .clean import clean_all
@@ -19,6 +21,11 @@ def _line(label: str, value) -> str | None:
     return f"{label}: {value}"
 
 
+def _field(label: str, value) -> str:
+    """Like _line, but a missing value is written as NOT_STATED instead of being left out."""
+    return _line(label, value) or f"{label}: {NOT_STATED}"
+
+
 def _chunk(course: dict, section: str, lines: list, part: int | None = None) -> dict:
     """Build one chunk with a title header; drops empty lines."""
     header = f"Course: {course['title_en']} ({course['course_id']})"
@@ -34,27 +41,26 @@ def _chunk(course: dict, section: str, lines: list, part: int | None = None) -> 
 
 
 def _bullets(label: str, items: list[str]) -> list[str]:
-    return [f"{label}:"] + [f"- {i}" for i in items] if items else []
+    """A bulleted list, or one "not stated" line when there are no items."""
+    return [f"{label}:"] + [f"- {i}" for i in items] if items else [f"{label}: {NOT_STATED}"]
 
 
 def overview_chunk(c: dict) -> dict:
     return _chunk(c, "overview", [
-        _line("Summary", c.get("summary")),
-        _line("Department", c.get("department")),
-        _line("Skill level", c.get("skill_level")),
-        _line("Duration", f"{c['duration_hours']} hours" if c.get("duration_hours") else None),
+        _field("Summary", c.get("summary")),
+        _field("Department", c.get("department")),
+        _field("Skill level", c.get("skill_level")),
+        _field("Duration", f"{c['duration_hours']} hours" if c.get("duration_hours") else None),
         _line("Duration note", c.get("duration_note")),
-        _line("Format", c.get("format")),
-        _line("Venue", c.get("venue")),
-        _line("Language", c.get("languages")),
-        _line("Accreditation", c.get("accreditation")),
+        _field("Format", c.get("format")),
+        _field("Venue", c.get("venue")),
+        _field("Language", c.get("languages")),
+        _field("Accreditation", c.get("accreditation")),
     ])
 
 
-def outcomes_chunk(c: dict) -> dict | None:
-    if not c.get("learning_outcomes"):
-        return None
-    return _chunk(c, "outcomes", _bullets("Learning outcomes", c["learning_outcomes"]))
+def outcomes_chunk(c: dict) -> dict:
+    return _chunk(c, "outcomes", _bullets("Learning outcomes", c.get("learning_outcomes")))
 
 
 def module_chunks(c: dict) -> list[dict]:
@@ -70,24 +76,25 @@ def module_chunks(c: dict) -> list[dict]:
         current.append(block)
     if current:
         groups.append(current)
+    if not groups:
+        return [_chunk(c, "modules", [f"Modules: {NOT_STATED}"])]
     return [_chunk(c, "modules", ["Modules:"] + g, part=i) for i, g in enumerate(groups, 1)]
 
 
 def audience_chunk(c: dict) -> dict:
     return _chunk(c, "audience_prereq", [
-        _line("Target audience", c.get("target_audience") or NOT_STATED),
-        _line("Prerequisites", c.get("prerequisites") or NOT_STATED),
+        _field("Target audience", c.get("target_audience")),
+        _field("Prerequisites", c.get("prerequisites")),
     ])
 
 
-def careers_tools_chunk(c: dict) -> dict | None:
-    lines = [
+def careers_tools_chunk(c: dict) -> dict:
+    return _chunk(c, "careers_tools", [
         *_bullets("Career outcomes", c.get("career_outcomes")),
-        _line("Tools", c.get("tools")),
+        _field("Tools", c.get("tools")),
         *_bullets("Practical components", c.get("practical_components")),
         *_bullets("Deliverables", c.get("deliverables")),
-    ]
-    return _chunk(c, "careers_tools", lines) if any(lines) else None
+    ])
 
 
 def price_schedule_chunk(c: dict, as_of: str) -> dict:
@@ -114,7 +121,7 @@ def instructor_chunk(c: dict) -> dict:
 
 
 def course_chunks(c: dict, as_of: str) -> list[dict]:
-    chunks = [
+    return [
         overview_chunk(c),
         outcomes_chunk(c),
         *module_chunks(c),
@@ -123,7 +130,6 @@ def course_chunks(c: dict, as_of: str) -> list[dict]:
         price_schedule_chunk(c, as_of),
         instructor_chunk(c),
     ]
-    return [ch for ch in chunks if ch]
 
 
 def build_chunks(cleaned: dict) -> list[dict]:
@@ -139,6 +145,6 @@ if __name__ == "__main__":
     print("total chunks:", len(chunks), "| unique ids:", len({c["chunk_id"] for c in chunks}))
     print("by section  :", dict(Counter(c["section"] for c in chunks)))
     print("chars       : min", min(sizes), "| avg", sum(sizes) // len(sizes), "| max", max(sizes))
-    for cid in ("AA-005::price_schedule", "AA-005::instructors"):
+    for cid in ("AA-012::overview", "AA-012::outcomes", "AA-001::careers_tools"):
         ch = next(c for c in chunks if c["chunk_id"] == cid)
         print(f"\n--- {cid} ---\n{ch['text']}")
