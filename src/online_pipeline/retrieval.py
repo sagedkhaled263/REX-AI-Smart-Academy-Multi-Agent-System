@@ -6,6 +6,8 @@ Run the demo from the repo root:  python -m src.online_pipeline.retrieval
 2. Keep the best few courses among the chunks found.
 3. For each kept course, add its overview, audience and price/schedule chunks, so the answer
    always has the basics: what the course is, who it is for, its price, duration and schedule.
+   If any modules chunk matched, add all of that course's modules chunks: a module list that is
+   split over several chunks is always given whole, never in part.
 
 `constraints` is a plain dict, for example:
   {"skill_level": "Beginner", "max_price_egp": 5000, "language": "Arabic"}
@@ -75,7 +77,7 @@ def course_sections(course_id: str, sections: list[str], store_dir: Path = STORE
         {"chunk_id": cid, "text": text, "metadata": meta, "distance": None}
         for cid, text, meta in zip(result["ids"], result["documents"], result["metadatas"])
     ]
-    return sorted(chunks, key=lambda c: sections.index(c["metadata"]["section"]))
+    return sorted(chunks, key=lambda c: (sections.index(c["metadata"]["section"]), c["chunk_id"]))
 
 
 def known_values(field_name: str, store_dir: Path = STORE_DIR) -> list[str]:
@@ -107,9 +109,11 @@ def retrieve(query: str, embed, constraints: dict | None = None, store_dir: Path
 
     hits = []
     for course_id in courses:
-        basics = course_sections(course_id, KEY_SECTIONS, store_dir)
+        mine = [h for h in found if h["metadata"]["course_id"] == course_id]
+        sections = KEY_SECTIONS + (["modules"] if any(h["metadata"]["section"] == "modules" for h in mine) else [])
+        basics = course_sections(course_id, sections, store_dir)
         taken = {c["chunk_id"] for c in basics}
-        matched = [h for h in found if h["metadata"]["course_id"] == course_id and h["chunk_id"] not in taken]
+        matched = [h for h in mine if h["chunk_id"] not in taken]
         hits += basics + matched[:extras_per_course]
     return Retrieval(hits=hits, applied=applied, courses=courses)
 
