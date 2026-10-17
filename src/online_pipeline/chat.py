@@ -15,10 +15,10 @@ from .understand import understand
 GREETING = "Hello, I'm REX from Andalusia Academy. Tell me what you'd like to learn.\nمرحباً، أنا REX من أكاديمية أندلسية. أخبرني ماذا تريد أن تتعلم."
 
 
-def respond(history: list[dict], message: str, embed, llm, departments: list[str], store_dir=STORE_DIR):
+def respond(history: list[dict], message: str, embed, llm, options: dict, store_dir=STORE_DIR):
     """Add the lead's message to the history, add the reply to it, and return (reply, plan, retrieval)."""
     history.append({"role": "user", "content": message})
-    plan = understand(history, llm, departments)
+    plan = understand(history, llm, options)
     retrieval = retrieve(plan["search_query"], embed, plan["constraints"], store_dir=store_dir)
     reply = answer(history, retrieval, llm)
     history.append({"role": "assistant", "content": reply})
@@ -31,7 +31,7 @@ def main() -> None:
 
     print("Loading...")
     embed, llm = sentence_transformer_embedder(), groq_llm()
-    departments = known_values("department")
+    options = {"departments": known_values("department"), "levels": known_values("skill_level")}
     history, debug = [], False
     print(f"\n{GREETING}\n(/debug to see the search, /quit to leave)\n")
     while True:
@@ -51,7 +51,7 @@ def main() -> None:
             print(f"[debug {'on' if debug else 'off'}]")
             continue
         try:
-            reply, plan, retrieval = respond(history, message, embed, llm, departments)
+            reply, plan, retrieval = respond(history, message, embed, llm, options)
         except Exception as error:  # a network or rate-limit problem should not end the chat
             if history and history[-1]["role"] == "user":
                 history.pop()  # forget the message that failed, so the lead can resend it
