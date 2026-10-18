@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.env
+data/vectorstore/
+data/vectorstore_test/
+.rex_venv/
