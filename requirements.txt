@@ -11,3 +11,15 @@ chromadb==1.5.9
 sentence-transformers==6.1.0
 python-dotenv==1.2.4
 groq==1.7.0
+langgraph==1.2.16
+langgraph-checkpoint-sqlite
+langchain-core
+langchain-openai
+langchain-tavily
+httpx
+pydantic>=2.7
+weasyprint==70.0
+jinja2
+streamlit
+pytest
+python-dotenv

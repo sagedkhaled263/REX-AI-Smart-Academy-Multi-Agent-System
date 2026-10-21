@@ -1,0 +1,59 @@
+"""REX shell: landing -> User chat | Admin portal with one page per agent.
+Run from the project root:  streamlit run app/main.py"""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import streamlit as st
+
+from app import theme
+
+st.set_page_config(page_title="REX - Andalusia Academy", layout="wide", initial_sidebar_state="auto")
+
+AGENTS = ["REX Assistant", "Tender Research", "Educational Content", "Curriculum Research", "AI Marketing"]
+
+st.session_state.setdefault("view", "landing")      # landing | user | admin
+st.session_state.setdefault("agent", AGENTS[0])
+
+
+def go(view: str) -> None:
+    st.session_state.view = view
+
+
+def chat_bar(key: str, agent: str) -> None:
+    """Bottom bar. st.chat_input is pinned to the bottom of the page by Streamlit."""
+    history = st.session_state.setdefault(f"chat_{key}", [])
+    for role, text in history:
+        st.chat_message(role).write(text)
+    if prompt := st.chat_input("Communicate with agent here", key=f"in_{key}"):
+        history.append(("user", prompt))
+        history.append(("assistant", f"[{agent}] not connected yet: {prompt}"))  # TODO: call orchestrator
+        st.rerun()
+
+
+view = st.session_state.view
+if view == "landing":
+    theme.apply()
+    _, c1, c2, _ = st.columns([3, 1, 1, 3])
+    c1.button("User", on_click=go, args=("user",), use_container_width=True)
+    c2.button("Admin", on_click=go, args=("admin",), use_container_width=True)
+
+elif view == "user":
+    theme.apply("User")
+    st.button("← Back", on_click=go, args=("landing",))
+    chat_bar("user", "REX Assistant")
+
+else:
+    theme.apply("Admin Portal")
+    with st.sidebar:
+        st.button("← Back", on_click=go, args=("landing",))
+        st.session_state.agent = st.radio("Agents", AGENTS, label_visibility="collapsed",
+                                          index=AGENTS.index(st.session_state.agent))
+    agent = st.session_state.agent
+    if agent == "Curriculum Research":
+        from app.agent3_page import render      # your Agent 3 screen (form + review)
+        render()
+    else:
+        st.info(f"{agent} will be connected here.")
+    chat_bar(agent, agent)

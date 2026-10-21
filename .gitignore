@@ -4,3 +4,6 @@ __pycache__/
 data/vectorstore/
 data/vectorstore_test/
 .rex_venv/
+.pytest_cache/
+output/
+data/runtime/

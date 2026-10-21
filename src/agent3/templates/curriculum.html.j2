@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<style>
+@page { size: A4; margin: 22mm 18mm;
+  @bottom-center { content: "{{ cur.title }} | page " counter(page) " of " counter(pages); font-size: 8pt; color: #666; }
+  {% if not approved %}@top-right { content: "DRAFT - not approved"; font-size: 9pt; color: #b00020; font-weight: bold; }{% endif %} }
+body { font-family: "DejaVu Sans", sans-serif; font-size: 10pt; line-height: 1.45; color: #1a1a1a; }
+h1 { font-size: 22pt; color: #1f4e79; border-bottom: 3px solid #1f4e79; padding-bottom: 6px; }
+h2 { font-size: 14pt; color: #1f4e79; margin-top: 18px; border-bottom: 1px solid #aaa; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0; }
+th, td { border: 1px solid #bbb; padding: 4px 6px; text-align: left; vertical-align: top; }
+th { background: #e8f0f8; } tr { page-break-inside: avoid; } td ul { margin: 0; padding-left: 14px; }
+.covered { color: #1b7a3a; font-weight: bold; } .partial { color: #a66a00; font-weight: bold; }
+.missing { color: #b00020; font-weight: bold; }
+.note { font-size: 8.5pt; color: #555; } .box { border: 1px solid #c9a227; background: #fff8e1; padding: 6px 8px; }
+</style></head><body>
+<h1>{{ cur.title }}</h1>
+<table>
+<tr><th>Target audience</th><td>{{ cur.target_audience }}</td></tr>
+<tr><th>Skill level</th><td>{{ req.skill_level.value }}</td></tr>
+<tr><th>Total training hours</th><td>{{ req.total_hours }}</td></tr>
+<tr><th>Industry / country</th><td>{{ req.industry or "-" }} / {{ req.country or "-" }}</td></tr>
+<tr><th>Framework considered</th><td>{{ req.framework or "None selected" }}</td></tr>
+</table>
+<h2>Course objectives</h2><ul>{% for o in cur.objectives %}<li>{{ o }}</li>{% endfor %}</ul>
+<h2>Prerequisites</h2><ul>{% for p in cur.prerequisites %}<li>{{ p }}</li>{% else %}<li>None</li>{% endfor %}</ul>
+<h2>Learning outcomes</h2><ol>{% for o in cur.learning_outcomes %}<li>{{ o }}</li>{% endfor %}</ol>
+<h2>Modules</h2>
+<table><tr><th>#</th><th>Module</th><th>Hours</th><th>Topics</th><th>Practical exercise</th><th>Sources</th></tr>
+{% for m in cur.modules %}<tr><td>{{ loop.index }}</td><td>{{ m.title }}</td><td>{{ m.hours }}</td>
+<td><ul>{% for t in m.topics %}<li>{{ t }}</li>{% endfor %}</ul></td><td>{{ m.practical_exercise }}</td>
+<td>{{ m.source_ids | join(", ") }}</td></tr>{% endfor %}
+</table>
+<h2>Assessments</h2>
+<table><tr><th>Name</th><th>Type</th><th>Description</th></tr>
+{% for a in cur.assessments %}<tr><td>{{ a.name }}</td><td>{{ a.type }}</td><td>{{ a.description }}</td></tr>{% endfor %}</table>
+<h2>Capstone project</h2><p>{{ cur.capstone_project }}</p>
+<h2>Accreditation-alignment report</h2>
+{% if alignment.items %}
+<p>Framework: <b>{{ alignment.framework }}</b> | Coverage score: <b>{{ alignment.coverage_percent }}%</b>
+<span class="note">(covered = 1, partial = 0.5, missing = 0)</span></p>
+<table><tr><th>Requirement</th><th>Status</th><th>Evidence (module)</th><th>Note</th></tr>
+{% for i in alignment.items %}<tr><td>{{ i.requirement }}<div class="note">[{{ i.source }}] "{{ i.quote }}"</div></td>
+<td class="{{ i.status.value }}">{{ i.status.value }}</td><td>{{ i.evidence or "-" }}</td><td>{{ i.note }}</td></tr>{% endfor %}</table>
+{% else %}<p>{{ alignment.summary_note }}</p>{% endif %}
+<p class="box">{{ alignment.disclaimer }}</p>
+<h2>References (web research)</h2>
+<ol>{% for s in refs %}<li>[{{ s.id }}] {{ s.title }}. {{ s.url }} <span class="note">(retrieved {{ s.retrieved_at }})</span></li>{% endfor %}</ol>
+</body></html>
