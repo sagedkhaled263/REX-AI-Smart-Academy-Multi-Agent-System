@@ -1,6 +1,6 @@
 """The REX Assistant in the terminal.
 
-Run from the repo root:  python -m src.online_pipeline.chat
+Run from the repo root:  python -m src.agent1.online_pipeline.chat
 Commands while chatting:  /debug  show or hide what was searched,  /quit (or /end, /exit)  leave.
 
 Each turn: understand the message -> search the vector store -> write the reply from what was found.

@@ -8,7 +8,7 @@ from src.agent3.graph import build_graph
 from src.agent3.research import SearchUnavailable
 from src.agent3.schemas import AlignmentStatus
 from src.agent3.service import Agent3Service
-from tests.helpers import FW_TEXT, REQ, make_cur, src
+from tests.agent3.helpers import FW_TEXT, REQ, make_cur, src
 
 REQS = [Requirement(text="A", source_id="S2", quote="q" * 12)]
 

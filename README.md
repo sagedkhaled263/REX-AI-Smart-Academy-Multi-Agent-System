@@ -174,9 +174,9 @@ pip install -r requirements.txt
 #   GROQ_API_KEY=gsk_...
 # Optional: GROQ_MODEL=<model id>   (the default is openai/gpt-oss-20b)
 
-python3 -m src.offline_indexing.build     # clean, chunk, write chunks.jsonl and the cleaning report
-python3 -m src.offline_indexing.store     # embed the chunks and save them to data/vectorstore/
-python3 -m src.online_pipeline.chat       # start the chatbot
+python3 -m src.agent1.offline_indexing.build     # clean, chunk, write chunks.jsonl and the cleaning report
+python3 -m src.agent1.offline_indexing.store     # embed the chunks and save them to data/vectorstore/
+python3 -m src.agent1.online_pipeline.chat       # start the chatbot
 ```
 
 Run every command from the repository root, as a module. The first `store` run downloads the embedding model (about 470 MB). Rerun `build` and `store` whenever a data file changes. The `.env` file and `data/vectorstore/` are git-ignored.

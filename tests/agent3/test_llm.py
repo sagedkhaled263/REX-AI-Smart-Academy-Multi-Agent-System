@@ -4,7 +4,7 @@ import httpx
 from langchain_core.prompts import ChatPromptTemplate
 
 from src.agent3 import config, llm
-from tests.helpers import REQ, make_cur, src
+from tests.agent3.helpers import REQ, make_cur, src
 
 
 def _vars(system, human):

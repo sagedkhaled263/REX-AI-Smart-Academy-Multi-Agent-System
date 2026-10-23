@@ -1,5 +1,6 @@
 """REX shell: landing -> User chat | Admin portal with one page per agent.
 Run from the project root:  streamlit run app/main.py"""
+import importlib
 import sys
 from pathlib import Path
 
@@ -9,9 +10,16 @@ import streamlit as st
 
 from app import theme
 
-st.set_page_config(page_title="REX - Andalusia Academy", layout="wide", initial_sidebar_state="auto")
+st.set_page_config(page_title="REX - Andalusia Academy", layout="wide", initial_sidebar_state="expanded")
 
 AGENTS = ["REX Assistant", "Tender Research", "Educational Content", "Curriculum Research", "AI Marketing"]
+
+# agent name in the sidebar -> module that provides render(). Add an agent = add one line.
+PAGES = {
+    "Educational Content": "app.agent4_page",
+    "Curriculum Research": "app.agent3_page",
+    "Tender Research": "app.agent2_page",
+}
 
 st.session_state.setdefault("view", "landing")      # landing | user | admin
 st.session_state.setdefault("agent", AGENTS[0])
@@ -23,12 +31,20 @@ def go(view: str) -> None:
 
 def chat_bar(key: str, agent: str) -> None:
     """Bottom bar. st.chat_input is pinned to the bottom of the page by Streamlit."""
-    history = st.session_state.setdefault(f"chat_{key}", [])
+    is_rex = agent == "REX Assistant"
+    if is_rex:
+        from app import agent1_chat
+    history = st.session_state.setdefault(f"chat_{key}", [("assistant", agent1_chat.greeting())] if is_rex else [])
     for role, text in history:
         st.chat_message(role).write(text)
     if prompt := st.chat_input("Communicate with agent here", key=f"in_{key}"):
         history.append(("user", prompt))
-        history.append(("assistant", f"[{agent}] not connected yet: {prompt}"))  # TODO: call orchestrator
+        if is_rex:
+            model_history = st.session_state.setdefault(f"model_{key}", [])   # agent 1's own message format
+            with st.spinner("REX is thinking..."):
+                history.append(("assistant", agent1_chat.reply(model_history, prompt)))
+        else:
+            history.append(("assistant", f"[{agent}] not connected yet: {prompt}"))  # TODO: call orchestrator
         st.rerun()
 
 
@@ -48,12 +64,16 @@ else:
     theme.apply("Admin Portal")
     with st.sidebar:
         st.button("← Back", on_click=go, args=("landing",))
-        st.session_state.agent = st.radio("Agents", AGENTS, label_visibility="collapsed",
-                                          index=AGENTS.index(st.session_state.agent))
+        st.radio("Agents", AGENTS, key="agent", label_visibility="collapsed")   # key= lets Streamlit own the state
     agent = st.session_state.agent
-    if agent == "Curriculum Research":
-        from app.agent3_page import render      # your Agent 3 screen (form + review)
-        render()
+    if agent in PAGES:
+        try:
+            importlib.import_module(PAGES[agent]).render()
+        except Exception as exc:                # one broken page must not take down the whole shell
+            st.error(f"{agent} could not be loaded: {exc}")
+            st.exception(exc)
+    elif agent == "REX Assistant":
+        st.subheader("REX Assistant")           # its whole screen is the chat below
     else:
         st.info(f"{agent} will be connected here.")
     chat_bar(agent, agent)

@@ -1,5 +1,5 @@
 from src.agent3.validators import validate_curriculum
-from tests.helpers import IDS, REQ, make_cur
+from tests.agent3.helpers import IDS, REQ, make_cur
 
 
 def test_valid_curriculum_passes():

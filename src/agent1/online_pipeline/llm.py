@@ -7,7 +7,7 @@ Keeping it a plain function lets the rest of the code be tested without a networ
 import os
 from pathlib import Path
 
-ENV_PATH = Path(__file__).resolve().parents[2] / ".env"
+ENV_PATH = Path(__file__).resolve().parents[3] / ".env"
 # Groq changes its model list from time to time. To use another model, set GROQ_MODEL in .env.
 DEFAULT_MODEL = "openai/gpt-oss-20b"
 

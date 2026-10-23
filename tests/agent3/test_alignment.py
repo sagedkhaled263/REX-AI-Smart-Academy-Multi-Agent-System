@@ -1,6 +1,6 @@
 from src.agent3.alignment import Judgement, Requirement, build_report, verify_requirements
 from src.agent3.schemas import AlignmentStatus
-from tests.helpers import FW_TEXT, make_cur, src
+from tests.agent3.helpers import FW_TEXT, make_cur, src
 
 REQS = [Requirement(text=t, source_id="S2", quote="q" * 12) for t in "ABC"]
 

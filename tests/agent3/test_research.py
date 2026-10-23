@@ -2,7 +2,7 @@ import pytest
 
 from src.agent3 import config, research as research_mod
 from src.agent3.research import SearchUnavailable
-from tests.helpers import REQ
+from tests.agent3.helpers import REQ
 
 
 def fake_search(query):

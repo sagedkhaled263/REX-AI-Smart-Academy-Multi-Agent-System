@@ -3,7 +3,7 @@ import subprocess
 from src.agent3.alignment import Judgement, Requirement, build_report
 from src.agent3.pdf_export import export_pdf
 from src.agent3.schemas import AlignmentStatus, SourceRef
-from tests.helpers import REQ, make_cur, src
+from tests.agent3.helpers import REQ, make_cur, src
 
 
 def test_pdf_export(tmp_path):
