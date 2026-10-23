@@ -1,5 +1,6 @@
 """REX shell: landing -> User chat | Admin portal with one page per agent.
 Run from the project root:  streamlit run app/main.py"""
+import importlib
 import sys
 from pathlib import Path
 
@@ -12,6 +13,12 @@ from app import theme
 st.set_page_config(page_title="REX - Andalusia Academy", layout="wide", initial_sidebar_state="auto")
 
 AGENTS = ["REX Assistant", "Tender Research", "Educational Content", "Curriculum Research", "AI Marketing"]
+
+# agent name in the sidebar -> module that provides render(). Add an agent = add one line.
+PAGES = {
+    "Educational Content": "app.agent4_page",
+    "Curriculum Research": "app.agent3_page",
+}
 
 st.session_state.setdefault("view", "landing")      # landing | user | admin
 st.session_state.setdefault("agent", AGENTS[0])
@@ -48,12 +55,14 @@ else:
     theme.apply("Admin Portal")
     with st.sidebar:
         st.button("← Back", on_click=go, args=("landing",))
-        st.session_state.agent = st.radio("Agents", AGENTS, label_visibility="collapsed",
-                                          index=AGENTS.index(st.session_state.agent))
+        st.radio("Agents", AGENTS, key="agent", label_visibility="collapsed")   # key= lets Streamlit own the state
     agent = st.session_state.agent
-    if agent == "Curriculum Research":
-        from app.agent3_page import render      # your Agent 3 screen (form + review)
-        render()
+    if agent in PAGES:
+        try:
+            importlib.import_module(PAGES[agent]).render()
+        except Exception as exc:                # one broken page must not take down the whole shell
+            st.error(f"{agent} could not be loaded: {exc}")
+            st.exception(exc)
     else:
         st.info(f"{agent} will be connected here.")
     chat_bar(agent, agent)
