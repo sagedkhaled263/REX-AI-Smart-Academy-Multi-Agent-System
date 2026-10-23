@@ -22,4 +22,4 @@ weasyprint==70.0
 jinja2
 streamlit
 pytest
-python-dotenv
+markdown-it-py
