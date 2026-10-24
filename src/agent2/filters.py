@@ -7,7 +7,7 @@ from difflib import SequenceMatcher
 from urllib.parse import urlparse
 
 from . import config
-from .schemas import RawExtraction, Status
+from .schemas import RawExtraction, SearchPrefs, Status
 
 _COUNTRY_WORDS = {
     "Egypt": ("egypt", "egyptian", "cairo", "alexandria", "giza", "مصر", "المصرية", "القاهرة"),
@@ -104,6 +104,30 @@ def prefilter_reason(url: str, title: str = "") -> str | None:
     if _GUIDE_TITLE.search(title or ""):
         return "guide or course article"
     return None
+
+
+def preference_reject_reason(raw: RawExtraction, country: str, prefs: SearchPrefs) -> str | None:
+    """Applies the user's answers. Unknown deadlines are kept, as everywhere else."""
+    if prefs.countries and country not in prefs.countries:
+        return "outside your selected countries"
+    if prefs.categories and normalize_category(raw.category) not in prefs.categories:
+        return "outside your selected categories"
+    deadline = parse_date(raw.deadline)
+    if deadline is not None:
+        if prefs.deadline_from and deadline < prefs.deadline_from:
+            return "deadline before your range"
+        if prefs.deadline_until and deadline > prefs.deadline_until:
+            return "deadline after your range"
+    if prefs.eligibility and raw.qualification == "unlikely":
+        return "does not meet your eligibility requirements"
+    return None
+
+
+def matches_focus(hit: dict, focus: str) -> bool:
+    """True when the page mentions any word of the organizations / sectors the user wants prioritized."""
+    words = [w for w in re.split(r"[\s,;/]+", focus.lower()) if len(w) >= 3]
+    text = f"{hit.get('title', '')} {hit.get('content', '')}".lower()
+    return any(w in text for w in words)
 
 
 def initial_status(country: str) -> Status:

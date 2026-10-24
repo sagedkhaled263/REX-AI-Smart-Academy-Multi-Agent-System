@@ -157,3 +157,32 @@ def test_stored_tender_pages_are_read_again_after_the_memory_expires():
     assert url in store.seen_urls(TODAY.isoformat())
     later = (TODAY + timedelta(days=config.SEEN_TTL_DAYS)).isoformat()
     assert url not in store.seen_urls(later)
+
+
+def test_answers_filter_results_and_are_not_remembered_as_rejections():
+    from src.agent2.schemas import SearchPrefs
+    store = TenderStore(":memory:")
+    prefs = SearchPrefs(categories=["Technical Training"])
+    report = pipeline.run(lambda q: [hit(1)], lambda h: raw(), store, today=TODAY, queries=[("Egypt", "q")],
+                          prefs=prefs)                      # raw() is "Software and IT Training"
+    assert report.new == [] and report.rejected == {"outside your selected categories": 1}
+    assert report.trace[0]["verdict"].startswith("filtered by your answers")
+    assert report.scope == "Technical Training"
+    # asking again with different answers must re-read that page, not skip it as 'seen'
+    again = pipeline.run(lambda q: [hit(1)], lambda h: raw(), store, today=TODAY, queries=[("Egypt", "q")])
+    assert again.seen_before == 0 and len(again.new) == 1
+
+
+def test_priority_organizations_are_read_first_and_eligibility_reaches_the_model():
+    from src.agent2.schemas import SearchPrefs
+    seen_order, must = [], []
+
+    def extract(h):
+        seen_order.append(h["title"])
+        must.append(h.get("must_meet"))
+        return raw(is_tender=False)
+    hits = [{**hit(1), "title": "Hotel catering"}, {**hit(2), "title": "Ministry of Education training"}]
+    pipeline.run(lambda q: hits, extract, TenderStore(":memory:"), today=TODAY, queries=[("Egypt", "q")],
+                 prefs=SearchPrefs(focus="education", eligibility="ISO certified"))
+    assert seen_order[0] == "Ministry of Education training"
+    assert all("ISO certified" in m for m in must)

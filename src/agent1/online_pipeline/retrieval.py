@@ -13,6 +13,7 @@ Run the demo from the repo root:  python -m src.agent1.online_pipeline.retrieval
   {"skill_level": "Beginner", "max_price_egp": 5000, "language": "Arabic"}
 """
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 
 import chromadb
@@ -23,6 +24,7 @@ from ..offline_indexing.store import COLLECTION, STORE_DIR
 POOL = 24                  # how many chunks to search
 N_COURSES = 3              # how many courses to answer with
 EXTRA_CHUNKS = 2           # matched chunks added per course beyond the basics
+HIDDEN_MAX = 5             # courses named as "hidden by the lead's own limits" (one line each, ~30 tokens)
 KEY_SECTIONS = ["overview", "audience_prereq", "price_schedule"]
 
 # constraint name -> builder of the Chroma filter clause. Every field used here is filled in for all courses.
@@ -41,6 +43,9 @@ class Retrieval:
     hits: list[dict]                                 # chunks to answer from, grouped by course
     applied: dict = field(default_factory=dict)      # filters used in the search
     courses: list[str] = field(default_factory=list)  # course ids kept, best first
+    total_courses: int = 0                           # how many courses the academy has (hits show only a few)
+    note: str = ""                                   # facts the reply must state, e.g. what the lead's limits hid
+    catalogue: str = ""                              # one line per course; only when the lead asks for the full list
 
 
 def _collection(store_dir: Path):
@@ -84,6 +89,64 @@ def known_values(field_name: str, store_dir: Path = STORE_DIR) -> list[str]:
     """Distinct values of a metadata field in the store, e.g. the real department names."""
     metadatas = _collection(store_dir).get(include=["metadatas"])["metadatas"]
     return sorted({m[field_name] for m in metadatas if field_name in m})
+
+
+@lru_cache(maxsize=4)
+def _catalogue(store_dir: str) -> tuple:
+    metadatas = _collection(Path(store_dir)).get(include=["metadatas"])["metadatas"]
+    by_id: dict = {}
+    for m in metadatas:
+        if m.get("doc_type") == "course":
+            by_id.setdefault(m["course_id"], m)
+    return tuple(by_id[k] for k in sorted(by_id))
+
+
+def catalogue(store_dir: Path = STORE_DIR) -> list[dict]:
+    """One metadata record per course (the store never changes while the app runs, so this is cached)."""
+    return list(_catalogue(str(store_dir)))
+
+
+def format_catalogue(courses: list[dict]) -> str:
+    return "\n".join(
+        f"{c['course_id']} | {c.get('title_en')} | {c.get('department')} | {c.get('skill_level')} | "
+        f"{c.get('duration_hours')} h | {c.get('price_egp')} EGP | {c.get('delivery_mode') or 'format not stated'}"
+        for c in courses)
+
+
+def why_excluded(course: dict, applied: dict) -> list[str]:
+    """Which of the lead's limits this course does not meet (empty when it meets all of them)."""
+    reasons = []
+    if "skill_level" in applied and course.get("skill_level") != applied["skill_level"]:
+        reasons.append(f"level is {course.get('skill_level')}, not {applied['skill_level']}")
+    price, hours = course.get("price_egp"), course.get("duration_hours")
+    if "max_price_egp" in applied and price is not None and price > applied["max_price_egp"]:
+        reasons.append(f"costs {price} EGP, over the budget of {applied['max_price_egp']} EGP")
+    if "max_duration_hours" in applied and hours is not None and hours > applied["max_duration_hours"]:
+        reasons.append(f"takes {hours} hours, over the {applied['max_duration_hours']} hours available")
+    return reasons
+
+
+def hidden_by_limits(query: str, embed, applied: dict, kept: list[str], store_dir: Path = STORE_DIR) -> str:
+    """The closest courses to the question that the lead's own limits (budget, level, hours) kept out of the results.
+    Without this the assistant sees only what passed the filters and wrongly says a topic is not offered."""
+    if not applied:
+        return ""
+    found = search(query, embed, n_results=POOL, store_dir=store_dir)
+    ranked: list[str] = []
+    for hit in found:
+        if hit["metadata"]["course_id"] not in ranked:
+            ranked.append(hit["metadata"]["course_id"])
+    by_id = {c["course_id"]: c for c in catalogue(store_dir)}
+    lines = []
+    for course_id in ranked[:HIDDEN_MAX]:
+        reasons = why_excluded(by_id.get(course_id, {}), applied) if course_id not in kept else []
+        if reasons:
+            c = by_id[course_id]
+            lines.append(f"- {course_id} {c.get('title_en')} ({'; '.join(reasons)})")
+    if not lines:
+        return ""
+    return ("These courses are among the closest matches to the question but the lead's own limits kept them out of the results. "
+            "Mention them and say which limit they exceed; never say the topic is missing:\n" + "\n".join(lines))
 
 
 def to_where(constraints: dict) -> dict | None:

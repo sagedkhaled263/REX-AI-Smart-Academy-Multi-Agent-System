@@ -32,17 +32,30 @@ def go(view: str) -> None:
 def chat_bar(key: str, agent: str) -> None:
     """Bottom bar. st.chat_input is pinned to the bottom of the page by Streamlit."""
     is_rex = agent == "REX Assistant"
+    profile = None
     if is_rex:
         from app import agent1_chat
+        profile = agent1_chat.profile_for(key)      # intake questions first; the chat opens after them
+        if profile is None:
+            return
+        agent1_chat.edit_button(key)
     history = st.session_state.setdefault(f"chat_{key}", [("assistant", agent1_chat.greeting())] if is_rex else [])
     for role, text in history:
         st.chat_message(role).write(text)
+    if is_rex and st.session_state.pop(f"auto_{key}", False):   # just answered the questions: no typing needed
+        first = profile.intro_message()
+        st.chat_message("user").write(first)
+        model_history = st.session_state.setdefault(f"model_{key}", [])
+        with st.spinner("REX is choosing courses for you..."):
+            suggestion = agent1_chat.reply(model_history, first, profile)
+        history += [("user", first), ("assistant", suggestion)]
+        st.rerun()
     if prompt := st.chat_input("Communicate with agent here", key=f"in_{key}"):
         history.append(("user", prompt))
         if is_rex:
             model_history = st.session_state.setdefault(f"model_{key}", [])   # agent 1's own message format
             with st.spinner("REX is thinking..."):
-                history.append(("assistant", agent1_chat.reply(model_history, prompt)))
+                history.append(("assistant", agent1_chat.reply(model_history, prompt, profile)))
         else:
             history.append(("assistant", f"[{agent}] not connected yet: {prompt}"))  # TODO: call orchestrator
         st.rerun()

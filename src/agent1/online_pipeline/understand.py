@@ -24,6 +24,23 @@ SYSTEM = """You prepare a search for the course assistant of Andalusia Academy. 
 Do not guess. Leave out any key the lead did not state."""
 
 
+_FILLER = set("""the a an your you we i me my tell show give list see what which are is do does have has there any all
+every available offered offer offering academy andalusia please can could would like to of in here currently now only
+these those them full entire complete whole how many for and other others more else anything something
+besides""".split())
+_NOUNS = {"course", "courses", "catalog", "catalogue"}
+_ARABIC_ALL = re.compile(r"(كل|جميع|كافة)\s*(ال)?(كورسات|دورات|الكورسات|الدورات)|(الكورسات|الدورات)\s*(المتاحة|المتوفرة)")
+
+
+def asks_for_everything(text: str) -> bool:
+    """A plain-words check for "what courses do you have" / "list all the courses" / "are these the only ones":
+    the question mentions courses and nothing else (no topic, level or price). Backs up the model's judgment."""
+    if _ARABIC_ALL.search(text or ""):
+        return True
+    words = re.findall(r"[a-z']+", (text or "").lower())
+    return bool(_NOUNS & set(words)) and not [w for w in words if w not in _FILLER and w not in _NOUNS]
+
+
 def clean_constraints(raw, options: dict) -> dict:
     """Keep only valid values; anything else is dropped."""
     if not isinstance(raw, dict):
@@ -53,13 +70,16 @@ def clean_constraints(raw, options: dict) -> dict:
     return clean
 
 
-def understand(history: list[dict], llm, options: dict) -> dict:
-    """Return {"search_query": str, "constraints": dict} for the latest lead message."""
+def understand(history: list[dict], llm, options: dict, profile=None) -> dict:
+    """Return {"search_query": str, "constraints": dict} for the latest lead message.
+    `profile` (optional LeadProfile) adds what the lead said in the intake questions."""
     last_user = next((m["content"] for m in reversed(history) if m["role"] == "user"), "")
     turns = history[-HISTORY_TURNS:]
     conversation = "\n".join(f"{'Lead' if m['role'] == 'user' else 'Assistant'}: {m['content']}" for m in turns)
     system = SYSTEM.replace("{levels}", json.dumps(options["levels"], ensure_ascii=False))
     system = system.replace("{departments}", json.dumps(options["departments"], ensure_ascii=False))
+    if profile is not None and profile.prompt_block():
+        system += "\n\n" + profile.prompt_block()
     messages = [
         {"role": "system", "content": system},
         {"role": "user", "content": f"Conversation:\n{conversation}\n\nReturn the JSON now."},
@@ -70,4 +90,5 @@ def understand(history: list[dict], llm, options: dict) -> dict:
         constraints = clean_constraints(data.get("constraints"), options)
     except (ValueError, AttributeError):
         query, constraints = last_user, {}
-    return {"search_query": query, "constraints": constraints}
+    list_all = asks_for_everything(last_user)   # decided by the wording check, not the model: it overfired
+    return {"search_query": query, "constraints": constraints, "list_all": list_all}

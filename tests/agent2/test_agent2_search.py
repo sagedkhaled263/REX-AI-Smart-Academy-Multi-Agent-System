@@ -47,3 +47,39 @@ def test_results_alternate_between_countries():
 def test_junk_domains_are_blocked():
     for url in ("https://www.youtube.com/watch?v=1", "https://www.scribd.com/document/1", "https://news.microsoft.com/x"):
         assert search._blocked(url)
+
+
+# ---- the user's answers narrow the searches ----
+from src.agent2.schemas import SearchPrefs
+
+
+def test_no_answers_gives_the_same_queries_as_before():
+    assert search.build_queries(SearchPrefs()) == search.build_queries()
+    assert {c for c, _ in search.build_queries()} == {"Egypt", "Saudi Arabia"}
+
+
+def test_one_country_and_one_category_mean_fewer_but_several_searches():
+    everything = search.build_queries()
+    narrow = search.build_queries(SearchPrefs(countries=["Saudi Arabia"], categories=["Technical Training"]))
+    assert {c for c, _ in narrow} == {"Saudi Arabia"}
+    assert 2 < len(narrow) <= len(everything) / 2
+    english = [q for _, q in narrow if q.isascii()]
+    assert len(english) == 3                                # all three Technical Training terms
+    assert any("vocational" in q for q in english)
+
+
+def test_several_categories_share_the_query_cap_fairly():
+    qs = search.build_queries(SearchPrefs(countries=["Egypt"], categories=["Technical Training", "Corporate Learning"]))
+    text = " ".join(q for _, q in qs)
+    assert "technical training" in text and "corporate learning" in text
+    assert len(qs) <= config.QUERIES_PER_COUNTRY
+
+
+def test_default_search_uses_one_term_per_category():
+    qs = [q for c, q in search.build_queries() if c == "Egypt" and q.isascii()]
+    assert any("IT training RFQ" in q for q in qs) and not any("vocational" in q for q in qs)
+
+
+def test_focus_is_added_to_every_query():
+    qs = search.build_queries(SearchPrefs(focus="Ministry of Education"))
+    assert all("Ministry of Education" in q for _, q in qs)

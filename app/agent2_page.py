@@ -4,7 +4,7 @@ from datetime import date
 import streamlit as st
 
 from src.agent2 import config, notify, pipeline
-from src.agent2.schemas import Status
+from src.agent2.schemas import SearchPrefs, Status
 from src.agent2.store import TenderStore
 
 
@@ -31,6 +31,8 @@ def show_alerts(store: TenderStore) -> None:
 
 
 def show_report(report) -> None:
+    if report.scope:
+        st.caption(f"Searched for: {report.scope}")
     st.success(f"{len(report.new)} new tender(s) from {report.analyzed} analysed result(s). "
                f"Email: {report.email}.")
     if report.rejected:
@@ -58,15 +60,38 @@ def show_debug(report) -> None:
 def run_section(store: TenderStore) -> None:
     st.checkbox("Debug: show every result found, before filtering", key="agent2_debug")
     rescan = st.checkbox("Re-read pages already judged recently (uses more model tokens)", key="agent2_rescan")
-    if st.button("Search for new tenders now", type="primary"):
+
+    # The brief's discovery questions (section 10). Every answer is optional: empty or "doesn't matter" = search
+    # everything. Narrow answers mean fewer searches and fewer pages for the model to read, i.e. fewer tokens.
+    with st.form("agent2_questions"):
+        st.markdown("**Before I search** - answer what you know. Leave a question empty (or write *doesn't matter*) "
+                    "and I search everything for it.")
+        countries = st.multiselect("Which country should we search in?", list(config.COUNTRIES),
+                                   placeholder="Doesn't matter - search both")
+        categories = st.multiselect("What educational or training categories are relevant?", list(config.CATEGORIES),
+                                    placeholder="Doesn't matter - all categories")
+        focus = st.text_input("Are there particular organizations or sectors to prioritize?",
+                              placeholder="e.g. a ministry, a university, banking - or leave empty")
+        eligibility = st.text_input("What eligibility requirements must be satisfied?",
+                                    placeholder="e.g. locally registered company, accredited trainers - or leave empty")
+        c1, c2 = st.columns(2)
+        deadline_from = c1.date_input("Deadline range: from", value=None)
+        deadline_until = c2.date_input("Deadline range: until", value=None)
+        submitted = st.form_submit_button("Search for new tenders now", type="primary")
+    if submitted:
+        if deadline_from and deadline_until and deadline_from > deadline_until:
+            st.error("The deadline range starts after it ends.")
+            return
+        prefs = SearchPrefs(countries=countries, categories=categories, focus=focus, eligibility=eligibility,
+                            deadline_from=deadline_from, deadline_until=deadline_until)
         try:
             search_fn, extract_fn, _ = pipeline.build_default()
         except RuntimeError as exc:  # missing API key
             st.error(str(exc))
             return
-        bar = st.progress(0.0, text="Searching Egypt and Saudi Arabia...")
+        bar = st.progress(0.0, text=f"Searching: {prefs.describe()}...")
         try:
-            report = pipeline.run(search_fn, extract_fn, store, rescan=rescan,
+            report = pipeline.run(search_fn, extract_fn, store, rescan=rescan, prefs=prefs,
                                   progress=lambda i, n: bar.progress(i / n, text=f"Analysing results {i}/{n}..."))
         except Exception as exc:
             bar.empty()

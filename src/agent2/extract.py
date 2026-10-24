@@ -30,7 +30,7 @@ eligibility (requirements for bidders, null if not written) and documents (names
 in the text).
 Write `summary`: 2-3 plain English sentences on what is requested.
 Assess `qualification` for this academy: likely | possible | unlikely | unknown. Base it ONLY on the
-eligibility text and the academy profile below; use unknown when the text gives too little. Give a
+eligibility text and the academy profile below (and the "Eligibility the academy must satisfy" line when given); use unknown when the text gives too little. Give a
 one-sentence `qualification_reason`.
 
 Rules:
@@ -40,7 +40,7 @@ Rules:
 ACADEMY PROFILE: {profile}"""
 
 HUMAN = """PAGE TITLE: {title}
-URL: {url}
+URL: {url}{must_meet}
 
 EXCERPT
 {content}"""
@@ -63,5 +63,6 @@ def make_extractor(llm: ChatOpenAI) -> ExtractFn:
 
     def extract(hit: dict) -> RawExtraction:
         return chain.invoke({"categories": ", ".join(config.CATEGORIES), "profile": config.ACADEMY_PROFILE,
-                             "title": hit["title"], "url": hit["url"], "content": hit["content"]})
+                             "title": hit["title"], "url": hit["url"], "content": hit["content"],
+                             "must_meet": hit.get("must_meet", "")})
     return extract
