@@ -88,3 +88,41 @@ def test_prefilter_skips_pages_that_are_never_notices(url, title, reason):
 ])
 def test_prefilter_keeps_notices_and_listing_pages(url, title):
     assert filters.prefilter_reason(url, title) is None
+
+
+# ---- the user's answers (SearchPrefs) ----
+from datetime import date as _date
+
+from src.agent2.schemas import SearchPrefs
+
+
+def test_doesnt_matter_answers_mean_no_restriction():
+    p = SearchPrefs(focus="Doesn't matter", eligibility="any")
+    assert p.focus == "" and p.eligibility == "" and p.is_default()
+    assert p.describe().startswith("everything")
+    assert filters.preference_reject_reason(raw(), "Egypt", p) is None
+
+
+@pytest.mark.parametrize("prefs,kw,country,reason", [
+    (dict(countries=["Egypt"]), {}, "Saudi Arabia", "outside your selected countries"),
+    (dict(categories=["Technical Training"]), {}, "Egypt", "outside your selected categories"),
+    (dict(deadline_from=_date(2026, 12, 15)), dict(deadline="2026-12-01"), "Egypt", "deadline before your range"),
+    (dict(deadline_until=_date(2026, 11, 30)), dict(deadline="2026-12-01"), "Egypt", "deadline after your range"),
+    (dict(eligibility="locally registered"), dict(qualification="unlikely"), "Egypt",
+     "does not meet your eligibility requirements"),
+])
+def test_answers_filter_what_the_model_read(prefs, kw, country, reason):
+    assert filters.preference_reject_reason(raw(**kw), country, SearchPrefs(**prefs)) == reason
+
+
+def test_unknown_deadline_and_matching_answers_are_kept():
+    p = SearchPrefs(countries=["Egypt"], categories=["Software and IT Training"],
+                    deadline_from=_date(2026, 11, 1), deadline_until=_date(2026, 12, 31))
+    assert filters.preference_reject_reason(raw(deadline="2026-12-01"), "Egypt", p) is None
+    assert filters.preference_reject_reason(raw(deadline=None), "Egypt", p) is None
+
+
+def test_focus_matching():
+    assert filters.matches_focus({"title": "Ministry of Education RFP", "content": ""}, "education, banking")
+    assert not filters.matches_focus({"title": "Hotel RFP", "content": "catering"}, "education")
+    assert not filters.matches_focus({"title": "x", "content": "an of"}, "of an")   # words under 3 letters ignored

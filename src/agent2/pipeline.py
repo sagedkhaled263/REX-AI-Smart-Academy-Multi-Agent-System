@@ -11,7 +11,7 @@ from urllib.parse import urlparse
 
 from . import config, filters, notify as notify_mod, search as search_mod
 from .extract import ExtractFn
-from .schemas import RunReport, Tender
+from .schemas import RunReport, SearchPrefs, Tender
 from .search import SearchFn
 from .store import TenderStore
 
@@ -32,10 +32,12 @@ def daily_limit_message(exc: Exception) -> str | None:
 def run(search_fn: SearchFn, extract_fn: ExtractFn, store: TenderStore,
         send_email: notify_mod.SendFn | None = None, today: date | None = None,
         queries: list[tuple[str, str]] | None = None,
-        progress: Callable[[int, int], None] | None = None, rescan: bool = False) -> RunReport:
+        progress: Callable[[int, int], None] | None = None, rescan: bool = False,
+        prefs: SearchPrefs | None = None) -> RunReport:
     today = today or date.today()
-    report = RunReport()
-    hits = search_mod.collect(search_fn, queries, report.errors)
+    prefs = prefs or SearchPrefs()
+    report = RunReport(scope=prefs.describe())
+    hits = search_mod.collect(search_fn, queries or search_mod.build_queries(prefs), report.errors)
     report.searched = len(hits)
     known = store.fingerprints()
 
@@ -62,6 +64,12 @@ def run(search_fn: SearchFn, extract_fn: ExtractFn, store: TenderStore,
             note(hit, None, f"skipped: seen before ({seen[hit['url']]})")
         else:
             fresh.append(hit)
+
+    if prefs.focus:   # organizations / sectors to prioritize read first, so the result cap never cuts them
+        fresh.sort(key=lambda h: not filters.matches_focus(h, prefs.focus))
+    if prefs.eligibility:
+        for h in fresh:
+            h["must_meet"] = f"\nEligibility the academy must satisfy: {prefs.eligibility}"
 
     batch = fresh[:config.MAX_RESULTS_TO_ANALYZE]
 
@@ -112,6 +120,11 @@ def run(search_fn: SearchFn, extract_fn: ExtractFn, store: TenderStore,
             note(hit, raw, f"rejected: {reason}")
             continue
         country = filters.normalize_country(raw.country, hit["url"])
+        reason = filters.preference_reject_reason(raw, country, prefs)
+        if reason:   # depends on today's answers, so the page is NOT remembered as rejected
+            report.reject(reason)
+            note(hit, raw, f"filtered by your answers: {reason}")
+            continue
         host = (urlparse(hit["url"]).hostname or "").removeprefix("www.")
         issuer = (raw.organization or "").strip() or f"Not stated ({host})"   # keep the tender; the model missed the issuer
         fp = filters.fingerprint(raw.title, issuer, country)
