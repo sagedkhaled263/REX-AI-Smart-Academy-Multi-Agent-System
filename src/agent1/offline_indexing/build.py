@@ -1,6 +1,6 @@
 """Step 5 of the offline pipeline: run everything and write the results to data/processed/.
 
-Run from the repo root:  python -m src.offline_pipeline.build
+Run from the repo root:  python -m src.agent1.offline_indexing.build
 
 Outputs:
   data/processed/chunks.jsonl         one JSON object per line: {chunk_id, text, metadata}

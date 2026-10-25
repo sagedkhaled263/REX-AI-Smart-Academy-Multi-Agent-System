@@ -6,7 +6,7 @@ import csv
 import json
 from pathlib import Path
 
-DATA_DIR = Path(__file__).resolve().parents[2] / "data"
+DATA_DIR = Path(__file__).resolve().parents[3] / "data"
 
 
 def load_courses(data_dir: Path = DATA_DIR) -> dict:

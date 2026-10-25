@@ -10,7 +10,9 @@ CSS = f"""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&display=swap');
 html, body, [class*="css"], .stApp {{ font-family: 'DM Sans', sans-serif; color: {TERRA}; background: #fff; }}
-header[data-testid="stHeader"] {{ display: none; }}               /* hide Streamlit's own top bar */
+header[data-testid="stHeader"] {{ background: transparent; height: 0; }}   /* keep the sidebar toggle reachable */
+[data-testid="stToolbarActions"], [data-testid="stAppDeployButton"], [data-testid="stMainMenu"], [data-testid="stDecoration"] {{ display: none; }}
+[data-testid="stExpandSidebarButton"] {{ position: fixed; top: 0.5rem; left: 0.5rem; z-index: 1000000; }}
 .block-container {{ padding-top: 0 !important; max-width: 100% !important; }}
 .topbar {{ background: {BEIGE}; height: 108px; margin: -1rem -5rem 1.5rem -5rem; padding: 0 3rem;
           display: flex; align-items: center; justify-content: space-between; }}

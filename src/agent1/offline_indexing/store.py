@@ -3,8 +3,8 @@
 Searching the store is done by the online side (src/online_pipeline/retrieval.py).
 
 Run from the repo root:
-  python -m src.offline_indexing.store                    embeds with the local sentence-transformers model
-  python -m src.offline_indexing.store --test-embedder    stand-in embedder, separate test store, no model download
+  python -m src.agent1.offline_indexing.store                    embeds with the local sentence-transformers model
+  python -m src.agent1.offline_indexing.store --test-embedder    stand-in embedder, separate test store, no model download
 """
 import sys
 from pathlib import Path

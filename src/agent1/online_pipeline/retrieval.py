@@ -1,6 +1,6 @@
 """Online step 1: find the chunks that answer the lead's message.
 
-Run the demo from the repo root:  python -m src.online_pipeline.retrieval
+Run the demo from the repo root:  python -m src.agent1.online_pipeline.retrieval
 
 1. Search the vector store for the chunks closest to the question, limited by the lead's filters.
 2. Keep the best few courses among the chunks found.
