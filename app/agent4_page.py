@@ -1,4 +1,4 @@
-"""Agent 4 page: request form, review/edit screen, PDF download, optional email. Mounted by app/main.py."""
+"""Agent 4 page: request (form OR chat), review/edit screen, PDF download, optional email. Mounted by app/main.py."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -6,14 +6,17 @@ from pathlib import Path
 import streamlit as st
 from pydantic import ValidationError
 
+from app import chat_ui
 from src.agent4 import config
 from src.agent4.adapters import course_from_agent3
+from src.agent4.history import Agent3Record, list_agent3_history
+from src.agent4.intake import build_intake, example_json
 from src.agent4.schemas import CourseInfo, DocRequest, Document, ModuleInfo
 from src.agent4.service import build_default_service, doc_type_options
-from src.agent4.history import Agent3Record, list_agent3_history
 
+AGENT = "Educational Content"        # the name in the sidebar; also the key chat_ui uses
 LANG_LABELS = {"en": "English", "ar": "العربية (Arabic)"}
-SOURCES = ["Curriculum from Agent 3 (Current or earlier)", "Upload a course JSON file", "Enter the course manually"]
+SOURCES = ["Curriculum from Agent 3 (current or earlier)", "Upload a course JSON file", "Enter the course manually"]
 LEVELS = ["Beginner", "Intermediate", "Advanced", "Not specified"]
 
 
@@ -27,9 +30,9 @@ def _lines(text: str) -> list[str]:
 
 
 # ---------------------------------------------------------------- course source
-def _course_from_agent3() -> CourseInfo | None:
+def _agent3_records() -> list[Agent3Record]:
     """Any curriculum Agent 3 has saved (read from its database), newest first. The one generated in this
-    browser session is the fallback when the database cannot be read."""
+    browser session is the fallback when the database cannot be read. Used by the form AND the chat."""
     records = list_agent3_history()
     resp = st.session_state.get("resp")                      # stored by app/agent3_page.py
     if not records and resp and getattr(resp, "curriculum", None):
@@ -37,6 +40,12 @@ def _course_from_agent3() -> CourseInfo | None:
         records = [Agent3Record(thread_id=resp.thread_id, title=resp.curriculum.title, status=resp.status,
                                 saved_at="this session", curriculum=resp.curriculum, level="Not specified",
                                 industry=None, country=None, framework=fw)]
+    return records
+
+
+def _course_from_agent3() -> CourseInfo | None:
+    records = _agent3_records()
+    resp = st.session_state.get("resp")
     if not records:
         st.info("No curriculum found from Agent 3. Generate one in **Curriculum Research** first, "
                 "or use another option.")
@@ -196,14 +205,40 @@ def review_screen(service, resp) -> None:
                     st.error(f"Could not send: {exc}")
 
 
+def _flow():
+    """Builds the chat questions with the Agent 3 curricula that exist right now."""
+    return build_intake(_agent3_records())
+
+
+def _new_document() -> None:
+    """Button callback: back to the request screen. In chat mode also start a clean conversation."""
+    st.session_state["a4_resp"] = None
+    if chat_ui.is_active(AGENT):
+        chat_ui.begin(AGENT, _flow)
+
+
+def _chat(service) -> None:
+    if chat_ui.ready(AGENT):
+        course, request = chat_ui.take_result(AGENT)
+        with st.spinner("Writing the document section by section (about a minute or more on Groq's free tier)..."):
+            _set(service.start(course, request))
+        st.rerun()
+    chat_ui.render_chat(AGENT)
+    sess = chat_ui.session(AGENT)
+    current = sess.intake.current(sess.state) if sess else None
+    if current is not None and current.key == "course_json":
+        st.download_button("Download an example course file", example_json(), "course_example.json")
+
+
 def render() -> None:
     st.subheader("Educational Content & Document Generation")
     service = get_service()
+    mode = chat_ui.mode_gate(AGENT, _flow)               # Form / Chat buttons
+    if mode is None:
+        return
     resp = st.session_state.get("a4_resp")
     if resp is None:
-        request_form(service)
+        request_form(service) if mode == chat_ui.FORM else _chat(service)
     else:
-        if st.button("← New document"):
-            st.session_state["a4_resp"] = None
-            st.rerun()
+        st.button("← New document", on_click=_new_document)
         review_screen(service, resp)

@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import streamlit as st
 
-from app import theme
+from app import theme , chat_ui
 
 st.set_page_config(page_title="REX - Andalusia Academy", layout="wide", initial_sidebar_state="expanded")
 
@@ -31,6 +31,11 @@ def go(view: str) -> None:
 
 def chat_bar(key: str, agent: str) -> None:
     """Bottom bar. st.chat_input is pinned to the bottom of the page by Streamlit."""
+    if chat_ui.is_active(agent):                      # NEW: Chat mode of Agent 3 / Agent 4
+        if prompt := st.chat_input("Type your answer here", key=f"in_{key}"):
+            chat_ui.handle_message(agent, prompt)
+            st.rerun()
+        return
     is_rex = agent == "REX Assistant"
     profile = None
     if is_rex:
@@ -56,6 +61,8 @@ def chat_bar(key: str, agent: str) -> None:
             model_history = st.session_state.setdefault(f"model_{key}", [])   # agent 1's own message format
             with st.spinner("REX is thinking..."):
                 history.append(("assistant", agent1_chat.reply(model_history, prompt, profile)))
+        elif chat_ui.supports(agent):                 # NEW: Form mode hint
+            history.append(("assistant", "This agent is in Form mode. Choose **Chat** at the top of the page to answer by chat."))
         else:
             history.append(("assistant", f"[{agent}] not connected yet: {prompt}"))  # TODO: call orchestrator
         st.rerun()

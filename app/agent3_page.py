@@ -1,11 +1,15 @@
-"""Agent 3 page: intake form, review screen, PDF download. Mounted by app/main.py."""
+"""Agent 3 page: intake (form OR chat), review screen, PDF download. Mounted by app/main.py."""
 from pathlib import Path
 
 import streamlit as st
 from pydantic import ValidationError
 
+from app import chat_ui
+from src.agent3.intake import build_intake
 from src.agent3.schemas import CurriculumRequest, SkillLevel
 from src.agent3.service import build_default_service
+
+AGENT = "Curriculum Research"        # the name in the sidebar; also the key chat_ui uses
 
 
 @st.cache_resource  # Streamlit re-runs this script on every click; build the graph only once
@@ -39,10 +43,13 @@ def show(resp) -> None:
             st.markdown(f"**[{src.id}]** ({src.kind}) [{src.title}]({src.url}) - retrieved {src.retrieved_at}")
 
 
-def render() -> None:
-    st.subheader("Curriculum Research & Accreditation Alignment")
-    service = get_service()
+def _generate(service, req: CurriculumRequest) -> None:
+    """Same call for both modes: whatever collected the answers, the request is identical."""
+    with st.spinner("Searching the web and drafting..."):
+        st.session_state["resp"] = service.start(req)
 
+
+def _form(service) -> None:
     with st.form("intake"):
         title = st.text_input("What course would you like to create?")
         audience = st.text_input("Who is the target audience?")
@@ -65,29 +72,60 @@ def render() -> None:
         except ValidationError as e:
             st.error(f"Please check the form: {e.errors()[0]['loc'][0]} - {e.errors()[0]['msg']}")
         else:
-            with st.spinner("Searching the web and drafting..."):
-                st.session_state["resp"] = service.start(req)
+            _generate(service, req)
 
-    resp = st.session_state.get("resp")
+
+def _new_chat() -> None:
+    """Button callback: forget the shown result and start a clean conversation."""
+    st.session_state["resp"] = None
+    chat_ui.begin(AGENT, build_intake)
+
+
+def _chat(service, resp) -> None:
+    if resp is not None:        # the conversation is hidden while a result is on screen
+        st.button("New curriculum (chat)", on_click=_new_chat)
+        return
+    if chat_ui.ready(AGENT):
+        _generate(service, chat_ui.take_result(AGENT))
+        st.rerun()
+    chat_ui.render_chat(AGENT)
+
+
+def _review(service, resp) -> None:
+    if resp.status == "in_review":
+        feedback = st.text_area("Reviewer feedback (required to request changes)")
+        c1, c2, c3 = st.columns(3)
+        if c1.button("Approve"):
+            st.session_state["resp"] = service.review(resp.thread_id, approve=True)
+            st.rerun()
+        if c2.button("Request changes"):
+            if feedback.strip():
+                with st.spinner("Searching again and revising..."):
+                    st.session_state["resp"] = service.review(resp.thread_id, approve=False, feedback=feedback)
+                st.rerun()
+            else:
+                st.warning("Write what should change first.")
+        if c3.button("Preview draft PDF"):
+            path = service.preview_pdf(resp.thread_id)
+            st.download_button("Download draft PDF", Path(path).read_bytes(), file_name=Path(path).name)
+    elif resp.status == "approved" and resp.pdf_path:
+        st.success("Approved.")
+        st.download_button("Download approved PDF", Path(resp.pdf_path).read_bytes(),
+                           file_name=Path(resp.pdf_path).name)
+
+
+def render() -> None:
+    st.subheader("Curriculum Research & Accreditation Alignment")
+    service = get_service()
+    mode = chat_ui.mode_gate(AGENT, build_intake)        # Form / Chat buttons
+    if mode is None:
+        return
+    if mode == chat_ui.FORM:
+        _form(service)
+    else:
+        _chat(service, st.session_state.get("resp"))
+
+    resp = st.session_state.get("resp")                  # the result and review look the same in both modes
     if resp:
         show(resp)
-        if resp.status == "in_review":
-            feedback = st.text_area("Reviewer feedback (required to request changes)")
-            c1, c2, c3 = st.columns(3)
-            if c1.button("Approve"):
-                st.session_state["resp"] = service.review(resp.thread_id, approve=True)
-                st.rerun()
-            if c2.button("Request changes"):
-                if feedback.strip():
-                    with st.spinner("Searching again and revising..."):
-                        st.session_state["resp"] = service.review(resp.thread_id, approve=False, feedback=feedback)
-                    st.rerun()
-                else:
-                    st.warning("Write what should change first.")
-            if c3.button("Preview draft PDF"):
-                path = service.preview_pdf(resp.thread_id)
-                st.download_button("Download draft PDF", Path(path).read_bytes(), file_name=Path(path).name)
-        elif resp.status == "approved" and resp.pdf_path:
-            st.success("Approved.")
-            st.download_button("Download approved PDF", Path(resp.pdf_path).read_bytes(),
-                               file_name=Path(resp.pdf_path).name)
+        _review(service, resp)
