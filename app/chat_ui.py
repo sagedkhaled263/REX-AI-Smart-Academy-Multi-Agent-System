@@ -18,7 +18,7 @@ import streamlit as st
 
 from src.intake.engine import Intake, State
 
-CHAT_AGENTS = ("Curriculum Research", "Educational Content")     # agents that offer both modes
+CHAT_AGENTS = ("Curriculum Research", "Educational Content", "AI Marketing")     # agents that offer both modes    # agents that offer both modes
 FORM, CHAT = "form", "chat"
 LONG_MESSAGE = 600           # a pasted JSON would flood the transcript; longer user messages are shortened
 
