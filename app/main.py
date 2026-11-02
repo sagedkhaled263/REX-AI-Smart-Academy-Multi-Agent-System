@@ -19,6 +19,7 @@ PAGES = {
     "Educational Content": "app.agent4_page",
     "Curriculum Research": "app.agent3_page",
     "Tender Research": "app.agent2_page",
+    "AI Marketing": "app.agent5_page",
 }
 
 st.session_state.setdefault("view", "landing")      # landing | user | admin
