@@ -1,12 +1,12 @@
-schedule_id,course_id,date_text,start_date,end_date,status_as_of_2026-10-15,notes
-S001,AA-001,26 July - 2 Sep 2026,2026-07-26,2026-09-02,ended,
-S002,AA-002,16 - 29 July 2026,2026-07-16,2026-07-29,ended,
-S003,AA-003,28 Jun - 29 Aug 2026,2026-06-28,2026-08-29,ended,
-S004,AA-004,28 June - 4 Oct 2026,2026-06-28,2026-10-04,ended,
-S005,AA-005,24 - 25 September 2026,2026-09-24,2026-09-25,ended,Venue: Andalusia Shalalt Hospital
-S006,AA-006,18 - 19 June 2026,2026-06-18,2026-06-19,ended,Venue: Maadi Cairo
-S007,AA-007,30 Jun - 1 Sep 2026,2026-06-30,2026-09-01,ended,
-S008,AA-008,30 Apr - 27 Jun 2026,2026-04-30,2026-06-27,ended,
-S009,AA-009,25 Jul - 29 Aug 2026,2026-07-25,2026-08-29,ended,
-S010,AA-010,26 Oct - 24 Dec 2025,2025-10-26,2025-12-24,ended,8-10 sessions (~25 hours)
-S011,AA-011,27 Dec 25 - 26 Feb 26,2025-12-27,2026-02-26,ended,Live sessions Sunday and Tuesday (40 hours)
+schedule_id,course_id,date_text,start_date,end_date,notes
+S001,AA-001,26 July - 2 Sep 2026,2026-07-26,2026-09-02,
+S002,AA-002,16 - 29 July 2026,2026-07-16,2026-07-29,
+S003,AA-003,28 Jun - 29 Aug 2026,2026-06-28,2026-08-29,
+S004,AA-004,28 June - 4 Oct 2026,2026-06-28,2026-10-04,
+S005,AA-005,24 - 25 September 2026,2026-09-24,2026-09-25,Venue: Andalusia Shalalt Hospital
+S006,AA-006,18 - 19 June 2026,2026-06-18,2026-06-19,Venue: Maadi Cairo
+S007,AA-007,30 Jun - 1 Sep 2026,2026-06-30,2026-09-01,
+S008,AA-008,30 Apr - 27 Jun 2026,2026-04-30,2026-06-27,
+S009,AA-009,25 Jul - 29 Aug 2026,2026-07-25,2026-08-29,
+S010,AA-010,26 Oct - 24 Dec 2025,2025-10-26,2025-12-24,8-10 sessions (~25 hours)
+S011,AA-011,27 Dec 25 - 26 Feb 26,2025-12-27,2026-02-26,Live sessions Sunday and Tuesday (40 hours)

@@ -1,25 +1,161 @@
 {
-  "update_date": "2026-10-15",
-  "source": "Andalusia_Academy_Courses.pdf",
+  "update_date": "2026-11-03",
+  "source": "Andalusia_Academy_Course_Catalog.docx",
   "instructors": [
-    {"instructor_id": "I01", "name": "Dr. Tarek Muhammed Amin", "title": "Healthcare Quality Management Consultant", "bio": null, "course_ids": ["AA-001"]},
-    {"instructor_id": "I02", "name": "Dr. Magued Naguib", "title": "HR & Management Consultant", "bio": "Highly respected HR consultant, trainer and executive educator with more than 30 years of experience across Egypt and the Gulf, spanning HR management, organizational development, sales, marketing and training.", "course_ids": ["AA-002"], "notes": ["The PDF header spells the name 'DR. MAGUED NGEB'; the bio says Naguib."]},
-    {"instructor_id": "I03", "name": "Mohamed Sonbol", "title": "Supply Chain Management Consultant", "bio": null, "course_ids": ["AA-003"]},
-    {"instructor_id": "I04", "name": "Ebraam Hanna", "title": "Senior IT", "bio": null, "course_ids": ["AA-004"]},
-    {"instructor_id": "I05", "name": "Eman Magde", "title": "Teaching assistant @ AAST", "bio": null, "course_ids": ["AA-004"]},
-    {"instructor_id": "I06", "name": "Dr. Moaz Abdo", "title": "Critical Care Registrar", "bio": null, "course_ids": ["AA-006"]},
-    {"instructor_id": "I07", "name": "Dr. Manar Elkholy", "title": "Professor of Anesthesia & Critical Care", "bio": null, "course_ids": ["AA-006"]},
-    {"instructor_id": "I08", "name": "Dr. Mai Ahmed Ali", "title": "Assistant Professor of Anesthesia & Critical Care", "bio": null, "course_ids": ["AA-006"]},
-    {"instructor_id": "I09", "name": "Dr. Ahmed Yassin El-sisi", "title": "Assistant Professor of Anesthesia & Critical Care", "bio": null, "course_ids": ["AA-006"]},
-    {"instructor_id": "I10", "name": "Eng. Mazen Eldeeb", "title": "Software Engineer", "bio": null, "course_ids": ["AA-007"]},
-    {"instructor_id": "I11", "name": "Hossam Hamdy", "title": "Strategy & Business Growth Executive", "bio": null, "course_ids": ["AA-007"]},
-    {"instructor_id": "I12", "name": "Hamed Attwa", "title": "Digital Transformation & AI Consultant | Corporate Trainer", "bio": "Over 15 years of experience in digital transformation, AI technology and corporate training; has delivered programs to more than 2,000 professionals across Egypt and the region, including multinationals, banks, SMEs and entrepreneurial ventures.", "course_ids": ["AA-007", "AA-009"]},
-    {"instructor_id": "I13", "name": "Eng. Youssef El-Masry", "title": "No-Code / Low-Code Automation Expert", "bio": null, "course_ids": ["AA-008"]},
-    {"instructor_id": "I14", "name": "Eng. Mirna Hatem", "title": "Software tester and technical instructor at ITI", "bio": null, "course_ids": ["AA-010"]},
-    {"instructor_id": "I15", "name": "Eng. Mohamed Lotfy", "title": "Instructor", "bio": null, "course_ids": ["AA-011"]}
+    {
+      "instructor_id": "I01",
+      "name": "Dr. Tarek Muhammed Amin",
+      "title": "Healthcare Quality Management Consultant",
+      "bio": null,
+      "course_ids": [
+        "AA-001"
+      ]
+    },
+    {
+      "instructor_id": "I02",
+      "name": "Dr. Magued Naguib",
+      "title": "HR & Management Consultant",
+      "bio": "Dr. Magued Naguib is a highly respected Human Resources consultant, trainer, and executive educator with more than 30 years of professional experience across Egypt and the Gulf region. His career spans multiple disciplines including HR management, organizational development, sales, marketing, and training, giving him a comprehensive and practical understanding of business dynamics.",
+      "course_ids": [
+        "AA-002"
+      ],
+      "notes": [
+        "The PDF header spells the name 'DR. MAGUED NGEB'; the bio says Naguib."
+      ]
+    },
+    {
+      "instructor_id": "I03",
+      "name": "Mohamed Sonbol",
+      "title": "Supply Chain Management Consultant",
+      "bio": null,
+      "course_ids": [
+        "AA-003"
+      ]
+    },
+    {
+      "instructor_id": "I04",
+      "name": "Ebraam Hanna",
+      "title": "Senior IT",
+      "bio": null,
+      "course_ids": [
+        "AA-004"
+      ]
+    },
+    {
+      "instructor_id": "I05",
+      "name": "Eman Magde",
+      "title": "Teaching assistant @ AAST",
+      "bio": null,
+      "course_ids": [
+        "AA-004"
+      ]
+    },
+    {
+      "instructor_id": "I06",
+      "name": "Dr. Moaz Abdo",
+      "title": "Critical Care Registrar",
+      "bio": null,
+      "course_ids": [
+        "AA-006"
+      ]
+    },
+    {
+      "instructor_id": "I07",
+      "name": "Dr. Manar Elkholy",
+      "title": "Professor of Anesthesia & Critical Care",
+      "bio": null,
+      "course_ids": [
+        "AA-006"
+      ]
+    },
+    {
+      "instructor_id": "I08",
+      "name": "Dr. Mai Ahmed Ali",
+      "title": "Assistant Professor of Anesthesia & Critical Care",
+      "bio": null,
+      "course_ids": [
+        "AA-006"
+      ]
+    },
+    {
+      "instructor_id": "I09",
+      "name": "Dr. Ahmed Yassin El-sisi",
+      "title": "Assistant Professor of Anesthesia & Critical Care",
+      "bio": null,
+      "course_ids": [
+        "AA-006"
+      ]
+    },
+    {
+      "instructor_id": "I10",
+      "name": "Eng. Mazen Eldeeb",
+      "title": "Software Engineer",
+      "bio": null,
+      "course_ids": [
+        "AA-007"
+      ]
+    },
+    {
+      "instructor_id": "I11",
+      "name": "Hossam Hamdy",
+      "title": "Strategy & Business Growth Executive",
+      "bio": null,
+      "course_ids": [
+        "AA-007"
+      ]
+    },
+    {
+      "instructor_id": "I12",
+      "name": "Hamed Attwa",
+      "title": "Digital Transformation & AI Consultant | Corporate Trainer",
+      "bio": "Hamed Attwa has over 15 years of experience in digital transformation, AI technology, and corporate training. He has delivered high-impact programs to more than 2,000 professionals across Egypt and the region. His work spans multinational corporations, banks, SMEs, and entrepreneurial ventures, where he integrates real business practices with cutting-edge AI strategies.",
+      "course_ids": [
+        "AA-007",
+        "AA-009"
+      ]
+    },
+    {
+      "instructor_id": "I13",
+      "name": "Eng. Youssef El-Masry",
+      "title": "No-Code / Low-Code Automation Expert",
+      "bio": null,
+      "course_ids": [
+        "AA-008"
+      ]
+    },
+    {
+      "instructor_id": "I14",
+      "name": "Eng. Mirna Hatem",
+      "title": "software tester and technical instructor at ITI",
+      "bio": null,
+      "course_ids": [
+        "AA-010"
+      ]
+    },
+    {
+      "instructor_id": "I15",
+      "name": "Eng. Mohamed Lotfy",
+      "title": "Instructor",
+      "bio": null,
+      "course_ids": [
+        "AA-011"
+      ]
+    }
   ],
   "unnamed": [
-    {"course_id": "AA-005", "listed_as": "Andalusia Instructors (Andalusia Egypt)"},
-    {"course_ids": ["AA-012", "AA-013", "AA-014", "AA-015", "AA-016"], "listed_as": "No instructors named in the portfolio"}
+    {
+      "course_id": "AA-005",
+      "listed_as": "Andalusia Instructors (Andalusia Egypt)"
+    },
+    {
+      "course_ids": [
+        "AA-012",
+        "AA-013",
+        "AA-014",
+        "AA-015",
+        "AA-016"
+      ],
+      "listed_as": "No instructors named in the portfolio"
+    }
   ]
 }

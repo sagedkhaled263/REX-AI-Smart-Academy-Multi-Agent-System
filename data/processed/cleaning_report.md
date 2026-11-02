@@ -1,6 +1,6 @@
 # Cleaning report
 
-Source data updated: 2026-10-15 | cleaned as of: 2026-10-18
+Source data updated: 2026-11-03 | cleaned as of: 2026-11-03
 Courses: 16 | data gaps: 25 | notes from the source: 7
 
 Nothing below was guessed or filled in. Missing values stay empty in the cleaned data.
@@ -44,5 +44,5 @@ Nothing below was guessed or filled in. Missing values stay empty in the cleaned
 | AA-005 | Instructors are listed only as 'Andalusia Instructors' (no names). |
 | AA-005 | Benefits listed: faster bedside diagnosis, improved patient management, better emergency response, small-group interactive training, immediate instructor feedback. |
 | AA-011 | Interactive weekly sessions with recorded materials. |
-| AA-014 | Duration not stated. The portfolio total (560+ hours over 5 programs) minus the other four tracks (460) suggests about 100, but that is an inference. |
+| AA-014 | Duration not stated in the portfolio. |
 | AA-002 | The PDF header spells the name 'DR. MAGUED NGEB'; the bio says Naguib. |
