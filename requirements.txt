@@ -23,3 +23,5 @@ jinja2
 streamlit
 pytest
 markdown-it-py
+python-docx
+pdfplumber
