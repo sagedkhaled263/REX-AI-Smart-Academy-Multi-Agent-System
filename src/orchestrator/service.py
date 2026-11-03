@@ -33,7 +33,9 @@ class OrchestratorService:
             if created and role == "admin":
                 self.actions.rehydrate(session)
             state = self.graph.invoke({"session": session, "role": role, "message": text})
-            return state["reply"]
+            reply = state["reply"]
+            session.recent = (session.recent + [("admin", text), ("assistant", reply.text)])[-6:]
+            return reply
 
     def waiting(self, session_id: str) -> list[JobInfo]:
         session, _ = self.sessions.get(session_id)

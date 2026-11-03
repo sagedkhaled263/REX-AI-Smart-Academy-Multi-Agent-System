@@ -251,14 +251,18 @@ def test_the_models_plan_is_checked_before_it_is_used():
     assert clean_plan(Plan(intent="approve", target="marketing"), waiting).target is None   # not waiting: ignored
 
 
-def test_the_keyword_rules_take_over_when_the_model_fails_or_is_unsure():
+def test_the_keyword_rules_run_only_when_there_is_no_model_or_it_failed():
     ctx = Context()
-    broken = make_classifier(lambda m, c: (_ for _ in ()).throw(RuntimeError("down")))
-    assert broken("find tenders in Saudi Arabia", ctx).countries == ["Saudi Arabia"]
-    unsure = make_classifier(lambda m, c: Plan(intent="unclear"))
-    assert unsure("create a LinkedIn campaign", ctx).intent == "marketing"
-    sure = make_classifier(lambda m, c: Plan(intent="status"))
-    assert sure("create a LinkedIn campaign", ctx).intent == "status"                       # a confident model wins
+    no_model = make_classifier(None)
+    assert no_model("find tenders in Saudi Arabia", ctx).countries == ["Saudi Arabia"]
+    broken = make_classifier(lambda m, c: (_ for _ in ()).throw(RuntimeError("no key or rate limit")))
+    assert broken("create a LinkedIn campaign", ctx).intent == "marketing"
+
+
+def test_the_models_decision_is_final_even_when_it_says_unclear():
+    ctx = Context()
+    assert make_classifier(lambda m, c: Plan(intent="unclear"))("find tenders in Egypt", ctx).intent == "unclear"   # no second guess
+    assert make_classifier(lambda m, c: Plan(intent="status"))("create a LinkedIn campaign", ctx).intent == "status"
 
 
 def test_the_model_router_sees_the_context_and_returns_a_plan():
@@ -320,3 +324,62 @@ def test_a_long_search_in_one_session_does_not_block_another_session(tmp_path):
 
 def test_the_flow_tells_the_admin_how_to_leave_it(tmp_path):
     assert "exit" in World(tmp_path).say("create a curriculum for Medical Coding Fundamentals").text.lower()
+
+
+# ------------------------------------------------------------------ the model decides, with the conversation in view
+def waiting_document_world(tmp_path, classify=None):
+    w = World(tmp_path, records=[approved_record("c1")], classify=classify)
+    s, _ = w.service.sessions.get("s1")
+    s.jobs = [JobInfo(agent="document", thread_id="d1", title="Presentation Outline: Data Mining")]
+    return w
+
+
+def test_when_the_model_says_changes_the_draft_gets_the_feedback(tmp_path):
+    w = waiting_document_world(tmp_path, make_classifier(lambda m, c: Plan(intent="changes")))
+    r = w.say("write the modules in arabic")
+    assert not r.in_flow and w.documents.reviews == [("d1", False, "write the modules in arabic")]
+    assert w.curriculum.requests == []
+
+
+def test_when_the_model_says_a_new_curriculum_a_new_flow_starts_even_with_a_draft_waiting(tmp_path):
+    w = waiting_document_world(tmp_path, make_classifier(lambda m, c: Plan(intent="curriculum", course_title="Data Mining")))
+    r = w.say("create a new curriculum for Data Mining")
+    assert r.in_flow and w.documents.reviews == []                  # the code does not override the model either way
+
+
+def test_with_several_drafts_waiting_the_model_names_which_one(tmp_path):
+    model = make_classifier(lambda m, c: Plan(intent="changes", target="marketing"))
+    w = waiting_document_world(tmp_path, model)
+    s, _ = w.service.sessions.get("s1")
+    s.jobs.append(JobInfo(agent="marketing", thread_id="m1", title="Data campaign"))
+    w.marketing.briefs.append(Brief(course_id="c1", audience="nurses", channels=[channels.options()[0][0]], objective="awareness"))
+    w.say("make the posts shorter")
+    assert w.marketing.calls == ["regenerate:all"] and w.documents.reviews == []
+
+
+def test_the_model_sees_the_waiting_drafts_and_what_was_just_said(tmp_path):
+    """The model needs the conversation to know that 'write the modules in arabic' reacts to the draft just shown."""
+    prompts = []
+
+    class FakeModel:
+        def with_structured_output(self, schema, method=None):
+            def respond(prompt_value):
+                prompts.append(prompt_value.to_string())
+                return Plan(intent="unclear")
+            return RunnableLambda(respond)
+    w = waiting_document_world(tmp_path, make_classifier(make_llm_classifier(FakeModel())))
+    w.say("hello there")                                           # the model said unclear: REX shows the help text
+    w.say("write the modules in arabic")
+    first, second = prompts
+    assert "RECENT CONVERSATION" in first and "(start of the conversation)" in first
+    assert "document: Presentation Outline: Data Mining" in second                              # the waiting draft
+    assert "admin: hello there" in second and "assistant: I am not sure what you would like to do" in second   # the last turn
+    assert "While a draft is waiting, a message about that draft's content" in second          # the guidance reaches the model
+
+
+def test_the_recent_conversation_keeps_only_the_last_turns(tmp_path):
+    w = World(tmp_path, classify=make_classifier(lambda m, c: Plan(intent="help")))
+    for i in range(6):
+        w.say(f"message {i}")
+    session, _ = w.service.sessions.get("s1")
+    assert len(session.recent) == 6 and session.recent[-2][1] == "message 5"

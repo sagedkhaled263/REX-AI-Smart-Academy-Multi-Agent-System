@@ -26,6 +26,7 @@ class Session:
     jobs: list[JobInfo] = field(default_factory=list)       # drafts waiting for the admin's decision
     offer: dict | None = None   # {"thread_id", "title"}: the curriculum just approved, offered to Agents 4 and 5
     chat_thread: str = ""       # Agent 1's conversation id for this session
+    recent: list = field(default_factory=list)   # last turns shown to the router model: ("admin" | "assistant", text)
 
     def __post_init__(self):
         self.chat_thread = self.chat_thread or f"orch-{self.id}"

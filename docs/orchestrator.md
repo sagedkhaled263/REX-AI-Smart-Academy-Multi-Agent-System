@@ -47,9 +47,11 @@ flowchart TD
 ```
 
 * **Lead (public chat):** always goes to Agent 1. A lead can never reach Agents 2-5, whatever they type.
-* **Admin:** the router chooses the branch. The model only *suggests* an intent; the code checks every field
-  (countries, categories, language, which draft is meant) and decides. If the model is unavailable or unsure, plain
-  keyword rules (English and Arabic) take over.
+* **Admin:** the **model decides** which branch handles the message. It sees the message, the drafts waiting for a decision,
+  the curriculum just approved and the last few turns of the conversation (so "write the modules in Arabic" is understood
+  as a reaction to the draft just shown). The code only *validates* the answer (countries, categories, language, which
+  draft is meant, no "approve" when nothing is waiting); it never overrides the model. Plain keyword rules (English and
+  Arabic) exist only as an offline safety net, used when there is no model or the call fails.
 * **Questions:** Agents 3, 4 and 5 use the scripted intake of the Form/Chat mode (`src/intake`). The orchestrator
   pre-fills what it already knows, so it does not ask again.
 * **Review by chat:** "approve" and "change ..." go to the agent's own review. The agent keeps the final say: if its
@@ -140,7 +142,7 @@ router still works with its keyword rules.
 | Area | What is checked |
 |---|---|
 | Role gate | a lead reaches Agent 1 only; an unknown role is treated as a lead |
-| Routing | English and Arabic requests; the model's plan is validated; keyword fallback when the model fails or is unsure |
+| Routing | English and Arabic requests; the model's plan is validated and final; the model sees the waiting drafts and the recent conversation; keyword rules only when there is no model or it fails |
 | Agent 3 | title taken from the message; questions; wrong answers; approve returns the PDF and offers next steps; "change ..." reaches the agent as feedback |
 | Workflow 1 | campaign built from the approved curriculum; approval is the admin's choice; the agent's refusal is shown; no approved curriculum -> clear message |
 | Workflow 2 | document built from the approved curriculum; PDF on approval |

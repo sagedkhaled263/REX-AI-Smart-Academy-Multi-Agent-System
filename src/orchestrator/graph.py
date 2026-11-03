@@ -45,7 +45,7 @@ def build_graph(actions: Actions, classify: Classify):
             return {"route": "chat", "plan": Plan(intent="course_chat")}      # a lead can only ever reach Agent 1
         if session.flow is not None:
             return {"route": "flow", "plan": Plan()}
-        ctx = Context(waiting=list(session.jobs), offer=(session.offer or {}).get("title"))
+        ctx = Context(waiting=list(session.jobs), offer=(session.offer or {}).get("title"), recent=list(session.recent))
         plan = classify(s["message"], ctx)
         return {"route": ROUTE[plan.intent], "plan": plan}
 
