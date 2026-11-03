@@ -3,12 +3,14 @@
 Run from the repo root:  python -m src.agent1.online_pipeline.chat
 Commands while chatting:  /debug  show or hide what was searched,  /quit (or /end, /exit)  leave.
 
-Each turn: understand the message -> search the vector store -> write the reply from what was found.
+Each turn is one run of the LangGraph workflow in graph.py: understand the message -> search the vector store -> write the reply from what was found.
 """
 import sys
+from dataclasses import asdict
 
 from ..offline_indexing.store import STORE_DIR
 from .answer import answer
+from .graph import Deps, build_graph
 from .retrieval import Retrieval, catalogue, format_catalogue, hidden_by_limits, known_values, retrieve
 from .understand import understand
 
@@ -17,22 +19,16 @@ GREETING = "Hello, I'm REX from Andalusia Academy. Tell me what you'd like to le
 
 def respond(history: list[dict], message: str, embed, llm, options: dict, store_dir=STORE_DIR, profile=None):
     """Add the lead's message to the history, add the reply to it, and return (reply, plan, retrieval).
-    `profile` is the optional LeadProfile from the intake questions; what the lead says in the chat wins over it."""
-    history.append({"role": "user", "content": message})
-    plan = understand(history, llm, options, profile)
-    courses = catalogue(store_dir)
-    if plan.get("list_all"):   # "show me everything": the search cap of 3 courses cannot answer that
-        retrieval = Retrieval(hits=[], catalogue=format_catalogue(courses))
-    else:
-        own = profile.constraints() if profile else {}
-        constraints = {**own, **plan["constraints"]}
-        retrieval = retrieve(plan["search_query"], embed, constraints, store_dir=store_dir)
-        if own:   # the intake limits hide courses silently, so find out what they hid for this question
-            retrieval.note = hidden_by_limits(plan["search_query"], embed, constraints, retrieval.courses, store_dir)
-    retrieval.total_courses = len(courses)
-    reply = answer(history, retrieval, llm, profile)
-    history.append({"role": "assistant", "content": reply})
-    return reply, plan, retrieval
+    `profile` is the optional LeadProfile from the intake questions; what the lead says in the chat wins over it.
+
+    The work is done by the LangGraph workflow in graph.py; this function keeps the old interface for the
+    terminal chat and the Streamlit page. On a failure the history is left unchanged."""
+    deps = Deps(embed=embed, llm=llm, options=options, store_dir=store_dir, understand=understand, catalogue=catalogue,
+                format_catalogue=format_catalogue, retrieve=retrieve, hidden_by_limits=hidden_by_limits, answer=answer)
+    state = build_graph(deps).invoke({"history": list(history), "message": message,
+                                      "profile": asdict(profile) if profile else None})
+    history[:] = state["history"]
+    return state["reply"], state["plan"], Retrieval(**state["retrieval"])
 
 
 def main() -> None:

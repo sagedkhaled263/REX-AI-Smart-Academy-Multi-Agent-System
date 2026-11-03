@@ -16,24 +16,32 @@ BATCH_SIZE = 32
 def sentence_transformer_embedder(model_name: str = EMBED_MODEL):
     """Return an embedder that runs a sentence-transformers model on this machine (no API, no key).
 
+    It is a LangChain `Embeddings` object (embed_documents / embed_query), and it can still be called the old way,
+    embed(texts, is_query=False), which is what the store and the retrieval code use.
     The e5 models expect a prefix: "passage: " on texts to be searched, "query: " on questions.
     Vectors are normalised, so cosine distance in the store is meaningful.
     """
+    from langchain_core.embeddings import Embeddings
     from sentence_transformers import SentenceTransformer
 
     model = SentenceTransformer(model_name)
 
-    def embed(texts: list[str], is_query: bool = False) -> list[list[float]]:
-        prefix = "query: " if is_query else "passage: "
-        vectors = model.encode(
-            [prefix + t for t in texts],
-            batch_size=BATCH_SIZE,
-            normalize_embeddings=True,
-            show_progress_bar=False,
-        )
-        return vectors.tolist()
+    class E5Embeddings(Embeddings):
+        def _encode(self, texts: list[str], prefix: str) -> list[list[float]]:
+            vectors = model.encode([prefix + t for t in texts], batch_size=BATCH_SIZE,
+                                   normalize_embeddings=True, show_progress_bar=False)
+            return vectors.tolist()
 
-    return embed
+        def embed_documents(self, texts: list[str]) -> list[list[float]]:
+            return self._encode(texts, "passage: ")
+
+        def embed_query(self, text: str) -> list[float]:
+            return self._encode([text], "query: ")[0]
+
+        def __call__(self, texts: list[str], is_query: bool = False) -> list[list[float]]:
+            return self._encode(texts, "query: " if is_query else "passage: ")
+
+    return E5Embeddings()
 
 
 def hash_embedder(dim: int = 256):
