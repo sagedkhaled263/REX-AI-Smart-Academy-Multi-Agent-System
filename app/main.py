@@ -12,7 +12,7 @@ from app import theme , chat_ui
 
 st.set_page_config(page_title="REX - Andalusia Academy", layout="wide", initial_sidebar_state="expanded")
 
-AGENTS = ["REX Assistant", "Tender Research", "Educational Content", "Curriculum Research", "AI Marketing"]
+AGENTS = ["Orchestrator", "REX Assistant", "Tender Research", "Educational Content", "Curriculum Research", "AI Marketing"]
 
 # agent name in the sidebar -> module that provides render(). Add an agent = add one line.
 PAGES = {
@@ -32,6 +32,10 @@ def go(view: str) -> None:
 
 def chat_bar(key: str, agent: str) -> None:
     """Bottom bar. st.chat_input is pinned to the bottom of the page by Streamlit."""
+    if agent == "Orchestrator":                       # one chat that routes to all five agents
+        from app import orchestrator_page
+        orchestrator_page.chat_bar(key)
+        return
     if chat_ui.is_active(agent):                      # NEW: Chat mode of Agent 3 / Agent 4
         if prompt := st.chat_input("Type your answer here", key=f"in_{key}"):
             chat_ui.handle_message(agent, prompt)
@@ -93,6 +97,9 @@ else:
         except Exception as exc:                # one broken page must not take down the whole shell
             st.error(f"{agent} could not be loaded: {exc}")
             st.exception(exc)
+    elif agent == "Orchestrator":
+        from app import orchestrator_page
+        orchestrator_page.render()
     elif agent == "REX Assistant":
         st.subheader("REX Assistant")           # its whole screen is the chat below
     else:
