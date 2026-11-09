@@ -9,3 +9,5 @@ output/
 data/runtime/
 data/contacts/
 try_agent5_llm.py 
+data/admins.csv
+data/*.tmp
