@@ -10,6 +10,7 @@ from src.agent5.channels import options as channel_options
 from src.agent5.service import MarketingService
 from tests.agent5.helpers import COURSE
 from tests.agent5.test_service import Model, lookup
+from tests.helpers import signed_in_admin_app
 
 MAIN = str(Path(__file__).resolve().parents[2] / "app" / "main.py")
 COURSES = [(COURSE.course_id, "Medical Coding Basics | Beginner | 2026-10-30")]
@@ -27,7 +28,7 @@ def build_app(monkeypatch, *, service=None, courses=COURSES):
                                           now=lambda: "2026-11-02T10:00:00+00:00")
     monkeypatch.setattr("app.agent5_page.build_default_service", lambda: service)
     monkeypatch.setattr("app.agent5_page.course_options", lambda: courses)
-    at = AppTest.from_file(MAIN, default_timeout=60).run()
+    at = signed_in_admin_app(MAIN).run()
     next(b for b in at.button if b.label == "Admin").click().run()
     at.sidebar.radio[0].set_value("AI Marketing").run()
     at.service, at.model = service, model
@@ -189,7 +190,7 @@ def test_a_missing_api_key_is_shown_as_a_message(monkeypatch):
         raise RuntimeError("GROQ_API_KEY is not set. Put it in your .env file (never in the code).")
 
     monkeypatch.setattr("app.agent5_page.build_default_service", boom)
-    at = AppTest.from_file(MAIN, default_timeout=60).run()
+    at = signed_in_admin_app(MAIN).run()
     next(b for b in at.button if b.label == "Admin").click().run()
     at.sidebar.radio[0].set_value("AI Marketing").run()
     assert any("GROQ_API_KEY is not set" in e.value for e in at.error) and not at.exception
