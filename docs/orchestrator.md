@@ -66,9 +66,32 @@ flowchart TD
 | "create a curriculum for Medical Coding" | Agent 3 questions, then the draft |
 | "write a participant guide in Arabic" | Agent 4 questions (type and language pre-filled), then the draft |
 | "create a LinkedIn campaign" | Agent 5 questions (platform pre-filled), then the draft |
+| "a curriculum for Data Engineering, a campaign and a document for it" | all three, one at a time, in order (see below) |
 | "approve", "yes", "change module 2 to include SQL", "reject" | the draft that is waiting |
 | "what's waiting for me?" | status |
 | "help", anything unclear | a short list of what it can do |
+
+## Nothing the message already says is asked again
+
+For curriculum, document and campaign requests the router returns `Plan.details`: every answer the message states, keyed
+by the question it answers (`ANSWER_KEYS` in `schemas.py`, the keys of the Agent 3/4/5 intakes). "A LinkedIn campaign for
+students, I want leads" fills platform, audience and objective. Each value goes through the question's **own parser**, or
+a unique word of an option's label, so a wrong or invented value is ignored and that question is simply asked. The reply
+lists what was taken from the message, and the final summary shows every answer for a check (`change N` edits one).
+
+Also handled: a course named in the message is matched against the approved curricula (one match = used, several = only
+those are offered, none = explained); a single approved course is used without asking; while a request is open, the router
+sees the open question and decides whether a message answers it or asks something else (side questions are answered,
+then the open question is shown again).
+
+## Several requests in one message
+
+The model returns `Plan.tasks`, the list of creation requests in the message (`curriculum`, `document`, `marketing`).
+Code validates it and puts the curriculum first, because the other two are built from the approved curriculum. The
+first request starts at once; the rest wait in `Session.queue`. Each time the admin **approves** a draft, the next
+request starts automatically, pre-filled with the curriculum just approved, and only asks what is still missing.
+Nothing is approved for the admin. **exit** or a rejected/failed draft drops the rest of the queue.
+The keyword safety net detects several requests too when there is no model.
 
 ## Workflow 1: curriculum -> campaign (the brief's example)
 

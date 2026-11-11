@@ -10,6 +10,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from . import config
 from .agents import Agents
 from .schemas import Artifact, JobInfo, Plan
 
@@ -129,7 +130,21 @@ class MarketingDriver:
         return {"audience": plan.audience, "language": plan.language, "channels": ", ".join(plan.platforms)}
 
     def start(self, brief) -> Outcome:
-        return self._outcome(self.a.marketing.get().start(brief))
+        return self._settled(self.a.marketing.get().start(brief))
+
+    def _settled(self, snap, job: JobInfo | None = None, prefix: str = "") -> Outcome:
+        """The campaign agent's checks can refuse a draft (a forbidden word the model slipped in). Ask for a fresh draft
+        a couple of times before bothering the admin. The checks themselves stay in charge: a draft that still fails
+        is shown with its problems and can never be approved."""
+        svc, tries = self.a.marketing.get(), 0
+        while (snap.status == "awaiting_approval" and snap.campaign is not None and snap.problems
+               and tries < config.MAX_AUTO_REDRAFTS):
+            snap, tries = svc.regenerate(snap.thread_id, "all"), tries + 1
+        if tries:
+            note = (f"Agent 5's checks refused the first draft, so I wrote a fresh one"
+                    f"{f' ({tries} times)' if tries > 1 else ''}. ")
+            prefix = prefix + note
+        return self._outcome(snap, job, prefix=prefix)
 
     def approve(self, job: JobInfo) -> Outcome:
         snap = self.a.marketing.get().approve(job.thread_id)
@@ -148,7 +163,7 @@ class MarketingDriver:
             svc.reject(job.thread_id, feedback)
             return Outcome("Campaign rejected. Nothing was kept or sent.", "rejected")
         # the campaign writer takes no free-text feedback: "changes" means writing a fresh draft
-        return self._outcome(svc.regenerate(job.thread_id, "all"), job,
+        return self._settled(svc.regenerate(job.thread_id, "all"), job,
                              prefix="I wrote a fresh draft of the whole campaign. (To edit single messages, use the AI Marketing page.) ")
 
     def _outcome(self, snap, job: JobInfo | None = None, prefix: str = "") -> Outcome:

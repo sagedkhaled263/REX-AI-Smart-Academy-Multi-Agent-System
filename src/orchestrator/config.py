@@ -13,3 +13,4 @@ LLM_BASE_URL = "https://api.groq.com/openai/v1"
 STRUCTURED_METHOD = os.getenv("STRUCTURED_METHOD", "json_schema")   # or function_calling (same switch as Agents 2 and 3)
 MAX_MESSAGE_CHARS = 2000        # longer messages are cut before they reach the router model
 MAX_TENDERS_LISTED = 8          # tenders shown in a chat reply (the dashboard has them all)
+MAX_AUTO_REDRAFTS = int(os.getenv("MAX_AUTO_REDRAFTS", "2"))   # fresh campaign drafts tried when Agent 5's own checks refuse the first one

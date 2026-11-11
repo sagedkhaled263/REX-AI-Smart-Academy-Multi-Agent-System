@@ -88,7 +88,8 @@ class FakeMarketing:
                         channels=[ChannelContent(channel="linkedin", variations=[Variation(parts={"POST": "p"}, warnings=list(warnings))])])
     def start(self, brief, thread_id=None, on_progress=None):
         self.briefs.append(brief)
-        return Snapshot(thread_id="m1", status="awaiting_approval", campaign=self._campaign(brief))
+        camp = self._campaign(brief)
+        return Snapshot(thread_id="m1", status="awaiting_approval", campaign=camp, problems=camp.problems())
     def approve(self, thread_id):
         self.calls.append("approve")
         camp = self._campaign(self.briefs[-1], ["too long"] if self.refuse else [])
@@ -97,7 +98,8 @@ class FakeMarketing:
                         note="Fix the problems first." if self.refuse else "", problems=camp.problems())
     def regenerate(self, thread_id, target="all", on_progress=None):
         self.calls.append(f"regenerate:{target}")
-        return Snapshot(thread_id=thread_id, status="awaiting_approval", campaign=self._campaign(self.briefs[-1]))
+        camp = self._campaign(self.briefs[-1])
+        return Snapshot(thread_id=thread_id, status="awaiting_approval", campaign=camp, problems=camp.problems())
     def reject(self, thread_id, reason=""):
         self.calls.append("reject")
         return Snapshot(thread_id=thread_id, status="rejected")

@@ -181,6 +181,47 @@ def test_the_whole_course_launch_workflow_from_the_brief(tmp_path):
     assert w.documents.started[0][0].title == "Medical Coding Fundamentals" and w.documents.reviews == [("d1", True, None)]
 
 
+def test_one_message_with_three_requests_runs_the_three_agents_in_order(tmp_path):
+    w = World(tmp_path, records=[approved_record("c1")])
+    r = w.say("I need a course curriculum for Data Engineering, create a campaign and create a document for this course")
+    assert "curriculum -> document -> campaign" in r.text
+    assert w.curriculum.requests == [] and r.in_flow                       # Agent 3 questions first
+    assert feed(w, CURRICULUM_ANSWERS).waiting[0].agent == "curriculum"
+    assert w.curriculum.requests[0].course_title == "Data Engineering"     # title cut at the comma
+    r = w.say("approve")                                                   # approval starts the next one (document)
+    assert "Next in your request" in r.text and r.in_flow and r.agent == "document"
+    r = feed(w, ["4", "participants", "1", "skip", "yes"])
+    assert [j.agent for j in r.waiting] == ["document"]
+    r = w.say("approve")                                                   # then the campaign
+    assert r.agent == "marketing" and r.in_flow
+    r = feed(w, ["nurses", "1", "1", "skip", "skip", "skip", "1", "yes"])      # audience, platforms, goal, then the optional ones
+    assert [j.agent for j in r.waiting] == ["marketing"], r.text
+    assert w.say("approve").waiting == []
+
+
+def test_a_refused_campaign_draft_is_redrafted_automatically(tmp_path):
+    w = World(tmp_path, records=[approved_record("c1")])
+    bad = w.marketing._campaign
+    state = {"n": 0}
+    def flaky(brief, warnings=()):                      # the first two drafts contain a forbidden word
+        state["n"] += 1
+        return bad(brief, ["found 'free'"] if state["n"] <= 2 else warnings)
+    w.marketing._campaign = flaky
+    w.say("create a curriculum for Medical Coding Fundamentals")
+    feed(w, CURRICULUM_ANSWERS)
+    w.say("approve")
+    w.say("create a LinkedIn campaign")
+    r = feed(w, ["nurses", "1", "skip", "skip", "skip", "1", "yes"])
+    assert w.marketing.calls.count("regenerate:all") == 2 and "fresh one" in r.text and "cannot be approved" not in r.text
+
+
+def test_exit_drops_the_rest_of_a_multi_request(tmp_path):
+    w = World(tmp_path)
+    w.say("create a curriculum for Data Engineering and a campaign")
+    w.say("exit")
+    assert w.service.sessions.get("s1")[0].queue == []
+
+
 # ------------------------------------------------------------------ several drafts, status, memory
 def test_with_two_drafts_waiting_it_asks_which_one(tmp_path):
     w = World(tmp_path)
@@ -383,3 +424,126 @@ def test_the_recent_conversation_keeps_only_the_last_turns(tmp_path):
         w.say(f"message {i}")
     session, _ = w.service.sessions.get("s1")
     assert len(session.recent) == 6 and session.recent[-2][1] == "message 5"
+
+
+# ------------------------------------------------------------------ country spelling
+import pytest
+from src.orchestrator.router import Context, keyword_classify, make_classifier
+from src.orchestrator.schemas import Plan
+
+
+@pytest.mark.parametrize("text,country", [("search for tenders in sauida arabia", "Saudi Arabia"),
+                                          ("find tenders in Egipt", "Egypt"), ("tenders in KSA", "Saudi Arabia"),
+                                          ("tenders in saudi arabia and egypt", None)])
+def test_keyword_rules_forgive_a_misspelt_country(text, country):
+    plan = keyword_classify(text, Context())
+    assert plan.intent == "tender_search" and plan.unknown_countries == []
+    assert (country in plan.countries) if country else set(plan.countries) == {"Saudi Arabia", "Egypt"}
+
+
+def test_a_typo_from_the_model_is_repaired_and_an_unknown_country_is_asked_about(tmp_path):
+    classify = make_classifier(lambda m, c: Plan(intent="tender_search", countries=["Sauida Arabia"]))
+    assert classify("x", Context()).countries == ["Saudi Arabia"]
+    w = World(tmp_path, classify=make_classifier(lambda m, c: Plan(intent="tender_search", countries=["Qatar"])))
+    r = w.say("find tenders in Qatar")
+    assert "Which country" in r.text and w.tenders.calls == []
+    assert keyword_classify("find tenders in Qatar", Context()).unknown_countries == ["Qatar"]
+
+
+def test_which_courses_can_get_a_campaign_lists_the_approved_curricula_not_the_catalog(tmp_path):
+    w = World(tmp_path, records=[approved_record("c1")])
+    r = w.say("what courses do you have that we can create a campagin for")
+    assert r.agent == "usable_courses" and "approved in Agent 3" in r.text and w.chat.calls == []
+    empty = World(tmp_path, records=[]).say("which courses can I make a document for?")
+    assert "No curriculum is approved yet" in empty.text
+
+
+# ------------------------------------------------------------------ understanding the message before asking
+MINING = [approved_record("e1", "Data Engineering Foundations for Beginners"), approved_record("m1", "Data Mining Foundations"),
+          approved_record("m2", "Data Mining Foundations for Computer Engineering Students")]
+
+
+def test_a_course_named_in_the_request_is_not_asked_again(tmp_path):
+    w = World(tmp_path, records=MINING)
+    r = w.say("create a linkedin campaign for the data engineering course")
+    assert "Which approved course" not in r.text and "Using the course you named" in r.text
+    assert "Who do you want to reach" in r.text
+
+
+def test_an_ambiguous_course_name_only_offers_the_matching_courses(tmp_path):
+    w = World(tmp_path, records=MINING)
+    r = w.say("create a campaign for the Data mining course")
+    assert "found 2 courses" in r.text and "Data Engineering" not in r.text
+    r = w.say("data mining foundations for computer engineering students")      # a name instead of a number
+    assert "Who do you want to reach" in r.text
+
+
+def test_a_side_question_during_a_request_is_answered_and_the_request_stays_open(tmp_path):
+    w = World(tmp_path, records=MINING)
+    w.say("create a campaign for the Data mining course")
+    r = w.say("what are the courses that you have")                           # not an answer to the question
+    assert r.agent == "course_chat" and w.chat.calls and "Back to your campaign request" in r.text and "Which approved course" in r.text
+    assert r.in_flow
+    r = w.say("2")                                                           # the request continues where it stopped
+    assert "Who do you want to reach" in r.text
+
+
+def test_a_model_decides_whether_a_message_answers_the_open_question(tmp_path):
+    seen = []
+    def llm(message, ctx):
+        seen.append(ctx.asking)
+        if message.startswith("create"):
+            return Plan(intent="marketing", course_title="data engineering")
+        return Plan(intent="answer") if message == "nurses" else Plan(intent="course_chat")
+    w = World(tmp_path, records=MINING, classify=make_classifier(llm))
+    w.say("create a linkedin campaign for the data engineering course")           # now asking "Who do you want to reach?"
+    r = w.say("what is the price of the flutter course?")
+    assert r.agent == "course_chat" and "Who do you want to reach" in seen[-1]
+    assert "Which platforms" in w.say("nurses").text
+
+
+def test_a_catalog_course_without_an_approved_curriculum_is_explained(tmp_path):
+    w = World(tmp_path, records=MINING)
+    r = w.say("create a campaign for the Data Engineering (ITIDA Accredited Track 03) course")
+    assert "no approved curriculum named exactly" in r.text and "create a curriculum for" in r.text
+    assert "Data Engineering Foundations" in r.text and "Data Mining" not in r.text
+    r = World(tmp_path, records=MINING).say("create a campaign for the Flutter course")
+    assert "could not find an approved curriculum" in r.text
+
+
+# ------------------------------------------------------------------ never ask what the message already says
+from src.orchestrator.schemas import Detail
+
+
+def test_linkedin_in_the_message_means_the_platform_question_is_not_asked(tmp_path):
+    model = make_classifier(lambda m, c: Plan(intent="marketing", platforms=["LinkedIn"],      # the model's loose wording
+                                              details=[Detail(key="audience", value="students"),
+                                                       Detail(key="objective", value="leads"),
+                                                       Detail(key="made_up", value="x")]))
+    w = World(tmp_path, records=[approved_record("c1")], classify=model)
+    r = w.say("create a Linkedin campaign for students, I want leads")
+    assert "From your message I already have" in r.text
+    assert "Who do you want to reach" not in r.text and "Which platforms" not in r.text and "goal of this campaign" not in r.text
+    assert "budget" in r.text.lower()                                      # the first thing really missing
+
+
+def test_the_keyword_rules_also_fill_platform_objective_and_budget(tmp_path):
+    w = World(tmp_path, records=[approved_record("c1")])
+    r = w.say("create a whatsapp campaign aimed at registrations with a budget of 5000 EGP")
+    assert "Which platforms" not in r.text and "goal of this campaign" not in r.text and "What is your budget" not in r.text
+    assert "Who do you want to reach" in r.text
+
+
+def test_a_curriculum_request_with_details_skips_those_questions(tmp_path):
+    model = make_classifier(lambda m, c: Plan(intent="curriculum", course_title="Data Engineering",
+                                              details=[Detail(key="skill_level", value="beginner"),
+                                                       Detail(key="total_hours", value="40"),
+                                                       Detail(key="learning_outcomes", value="Build pipelines; Use SQL"),
+                                                       Detail(key="country", value="Egypt")]))
+    w = World(tmp_path, classify=model)
+    r = w.say("curriculum for Data Engineering, beginners, 40 hours, outcomes: build pipelines and use SQL, in Egypt")
+    for asked in ("skill level", "training hours", "learning outcomes", "Which country"):
+        assert asked not in r.text, asked
+    assert "Who is the target audience" in r.text
+    r = w.say("data analysts")
+    assert "Which country" not in r.text and "Which industry" in r.text      # only the optional ones nobody mentioned remain

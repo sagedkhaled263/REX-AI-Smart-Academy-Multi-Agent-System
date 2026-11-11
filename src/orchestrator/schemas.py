@@ -6,15 +6,32 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 Intent = Literal["course_chat", "tender_search", "curriculum", "document", "marketing",
-                 "approve", "changes", "status", "cancel", "help", "unclear"]
+                 "approve", "changes", "answer", "usable_courses", "status", "cancel", "help", "unclear"]
 Waiting = Literal["curriculum", "document", "marketing"]
+TASK_ORDER = ("curriculum", "document", "marketing")     # a curriculum always comes first: the others are built from it
+
+
+ANSWER_KEYS = {   # the questions each agent asks (their keys in src/agent3|4|5/intake.py): anything stated in the message fills them
+    "curriculum": ("course_title", "target_audience", "skill_level", "learning_outcomes", "total_hours", "industry", "country",
+                   "framework", "required_assessments"),
+    "document": ("doc_type", "audience", "language", "extra_instructions"),
+    "marketing": ("audience", "channels", "objective", "budget", "offer", "cta", "language"),
+}
+
+
+class Detail(BaseModel):
+    """One answer the admin already gave inside the request. key is a question key from ANSWER_KEYS."""
+    key: str
+    value: str
 
 
 class Plan(BaseModel):
     """What the router thinks the message is. The model only SUGGESTS this; code validates every field."""
     intent: Intent = "unclear"
+    tasks: list[Waiting] = Field(default_factory=list)     # ONE message asking for several of these: all of them, in order
     target: Waiting | None = None          # approve / changes: which waiting item is meant
     countries: list[str] = Field(default_factory=list)     # tender_search only
+    unknown_countries: list[str] = Field(default_factory=list)   # tender_search: country words we could not match (we ask)
     categories: list[str] = Field(default_factory=list)    # tender_search only
     focus: str = ""                                        # tender_search only
     course_title: str = ""                 # curriculum: "make a curriculum for X"
@@ -22,6 +39,7 @@ class Plan(BaseModel):
     platforms: list[str] = Field(default_factory=list)     # marketing: "linkedin post", "whatsapp", "email" ...
     audience: str = ""                     # curriculum / document / marketing
     language: str = ""                     # document / marketing: English or Arabic
+    details: list[Detail] = Field(default_factory=list)    # every other answer the message already contains (never asked again)
 
 
 class JobInfo(BaseModel):
