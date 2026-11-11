@@ -6,6 +6,7 @@ import pytest
 import streamlit as st
 from langgraph.checkpoint.memory import InMemorySaver
 from streamlit.testing.v1 import AppTest
+from tests.helpers import signed_in_admin_app
 
 from src.agent3.schemas import Agent3Response, Assessment, Curriculum, Module
 from src.agent4 import render as a4_render, service as a4_service
@@ -39,7 +40,7 @@ def build_app(monkeypatch, tmp_path):
         checkpointer=InMemorySaver())
     monkeypatch.setattr("app.agent4_page.build_default_service", lambda: a4_service.Agent4Service(graph))
     monkeypatch.setenv("GROQ_API_KEY", "gsk_test")
-    at = AppTest.from_file(MAIN, default_timeout=60)
+    at = signed_in_admin_app(MAIN)
     at.session_state["resp"] = agent3_response()
     at.run()
     next(b for b in at.button if b.label == "Admin").click().run()
@@ -104,16 +105,18 @@ def test_regenerate_without_feedback_or_selection_warns(app):
     assert any("feedback" in w.value.lower() for w in app.warning)
 
 
-def test_other_agents_still_show_their_placeholder(app):
+def test_agents_with_a_page_do_not_show_the_placeholder(app):
+    # AI Marketing used to be a "will be connected" stub; it has a real page now.
     app.sidebar.radio[0].set_value("AI Marketing").run()
-    assert not app.exception and any("will be connected" in i.value for i in app.info)
+    assert not app.exception
+    assert not any("will be connected" in i.value for i in app.info)
 
 
 def test_generate_is_disabled_without_a_course(monkeypatch):
     st.cache_resource.clear()
     monkeypatch.setenv("GROQ_API_KEY", "gsk_test")
     monkeypatch.setattr("app.agent4_page.list_agent3_history", lambda: [])
-    at = AppTest.from_file(MAIN, default_timeout=60).run()
+    at = signed_in_admin_app(MAIN).run()
     next(b for b in at.button if b.label == "Admin").click().run()
     at.sidebar.radio[0].set_value("Educational Content").run()
     next(b for b in at.button if b.label == "Form").click().run()      # NEW

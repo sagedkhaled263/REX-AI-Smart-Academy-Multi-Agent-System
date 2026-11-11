@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 import streamlit as st
 from streamlit.testing.v1 import AppTest
+from tests.helpers import signed_in_admin_app
 
 from src.agent3.schemas import Agent3Response, AlignmentReport, CurriculumRequest, SkillLevel
 from tests.agent3.helpers import make_cur
@@ -36,7 +37,7 @@ def app(monkeypatch):
     st.cache_resource.clear()
     service = FakeService()
     monkeypatch.setattr("app.agent3_page.build_default_service", lambda: service)
-    at = AppTest.from_file(MAIN, default_timeout=60).run()
+    at = signed_in_admin_app(MAIN).run()
     next(b for b in at.button if b.label == "Admin").click().run()
     at.sidebar.radio[0].set_value("Curriculum Research").run()
     at.service = service

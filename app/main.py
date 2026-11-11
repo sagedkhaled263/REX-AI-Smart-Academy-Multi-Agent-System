@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import streamlit as st
 
-from app import theme , chat_ui
+from app import theme , chat_ui , login
 
 st.set_page_config(page_title="REX - Andalusia Academy", layout="wide", initial_sidebar_state="expanded")
 
@@ -87,6 +87,7 @@ elif view == "user":
 
 else:
     theme.apply("Admin Portal")
+    login.require_login(on_back=lambda: go("landing"))      # stops here until an @andalusia.net admin signs in
     with st.sidebar:
         st.button("← Back", on_click=go, args=("landing",))
         st.radio("Agents", AGENTS, key="agent", label_visibility="collapsed")   # key= lets Streamlit own the state
