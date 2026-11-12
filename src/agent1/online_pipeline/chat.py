@@ -11,6 +11,7 @@ from dataclasses import asdict
 from ..offline_indexing.store import STORE_DIR
 from .answer import answer
 from .graph import Deps, build_graph
+from .relevance import select_related
 from .retrieval import Retrieval, catalogue, format_catalogue, hidden_by_limits, known_values, retrieve
 from .understand import understand
 
@@ -24,7 +25,8 @@ def respond(history: list[dict], message: str, embed, llm, options: dict, store_
     The work is done by the LangGraph workflow in graph.py; this function keeps the old interface for the
     terminal chat and the Streamlit page. On a failure the history is left unchanged."""
     deps = Deps(embed=embed, llm=llm, options=options, store_dir=store_dir, understand=understand, catalogue=catalogue,
-                format_catalogue=format_catalogue, retrieve=retrieve, hidden_by_limits=hidden_by_limits, answer=answer)
+                format_catalogue=format_catalogue, retrieve=retrieve, hidden_by_limits=hidden_by_limits, answer=answer,
+                select_related=select_related)
     state = build_graph(deps).invoke({"history": list(history), "message": message,
                                       "profile": asdict(profile) if profile else None})
     history[:] = state["history"]

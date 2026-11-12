@@ -60,7 +60,7 @@ def test_intake_filters_apply_and_what_the_lead_says_in_chat_wins(monkeypatch):
     got = {}
     monkeypatch.setattr(chat, "catalogue", lambda store_dir=None: [])
     monkeypatch.setattr(chat, "hidden_by_limits", lambda *a, **k: "")
-    monkeypatch.setattr(chat, "retrieve", lambda q, e, c, store_dir=None: got.setdefault("c", c) and Retrieval(hits=[]))
+    monkeypatch.setattr(chat, "retrieve", lambda q, e, c, store_dir=None, select=None: got.setdefault("c", c) and Retrieval(hits=[]))
 
     def llm(messages, json_mode=False, **kw):
         if json_mode:
@@ -74,7 +74,7 @@ def test_intake_filters_apply_and_what_the_lead_says_in_chat_wins(monkeypatch):
 def test_respond_without_a_profile_is_unchanged(monkeypatch):
     got = {}
     monkeypatch.setattr(chat, "catalogue", lambda store_dir=None: [])
-    monkeypatch.setattr(chat, "retrieve", lambda q, e, c, store_dir=None: got.setdefault("c", c) is not None and Retrieval(hits=[]))
+    monkeypatch.setattr(chat, "retrieve", lambda q, e, c, store_dir=None, select=None: got.setdefault("c", c) is not None and Retrieval(hits=[]))
     llm = lambda messages, json_mode=False, **kw: json.dumps({"search_query": "q", "constraints": {}}) if json_mode else "ok"
     assert chat.respond([], "hello", None, llm, OPTIONS)[0] == "ok" and got["c"] == {}
 

@@ -1,8 +1,11 @@
 """REX Assistant (Agent 1) for the Streamlit chat bars: understand -> search the vector store -> reply."""
 import streamlit as st
 
+from app import chat_ui
+
 from src.agent1.offline_indexing.embed import sentence_transformer_embedder
 from src.agent1.online_pipeline.chat import GREETING, respond
+from src.agent1.online_pipeline.intake import build_intake
 from src.agent1.online_pipeline.llm import groq_llm
 from src.agent1.online_pipeline.profile import DELIVERY_CHOICES, QUESTIONS, LeadProfile
 from src.agent1.online_pipeline.retrieval import known_values
@@ -31,13 +34,17 @@ def _levels() -> list[str]:
 ANY = "Doesn't matter"
 
 
-def profile_for(key: str) -> LeadProfile | None:
-    """The intake questions (brief, section 10). Returns the answers once given or skipped, else shows the form and
-    returns None, so the chat only opens after the lead has had the chance to answer. Every answer is optional."""
+def _finish(key: str, profile: LeadProfile) -> None:
+    """Both modes end here: store the answers, and let the chat open with a first suggestion if any were given."""
     slot = f"profile_{key}"
-    if st.session_state.get(slot) is not None:
-        return st.session_state[slot]
-    levels, last = _levels(), st.session_state.get(f"{slot}_last") or LeadProfile()
+    st.session_state[slot] = profile
+    st.session_state[f"{slot}_last"] = profile
+    st.session_state[f"auto_{key}"] = not profile.is_empty()   # answers given: suggest courses without typing
+    st.rerun()
+
+
+def _intake_form(key: str, levels: list[str]) -> None:
+    last = st.session_state.get(f"profile_{key}_last") or LeadProfile()
     with st.form(f"intake_{key}"):
         st.markdown("**Before we start** - a few quick questions so I can suggest the right course. "
                     "Skip any you like; I'll treat it as *doesn't matter*.")
@@ -56,12 +63,36 @@ def profile_for(key: str) -> LeadProfile | None:
         start = c1.form_submit_button("Start chatting", type="primary")
         skip = c2.form_submit_button("Skip the questions")
     if start or skip:
-        profile = LeadProfile() if skip else LeadProfile.from_answers(levels, background, career, level, delivery,
-                                                                       budget, hours)
-        st.session_state[slot] = profile
-        st.session_state[f"{slot}_last"] = profile
-        st.session_state[f"auto_{key}"] = not profile.is_empty()   # answers given: suggest courses without typing
+        _finish(key, LeadProfile() if skip else LeadProfile.from_answers(levels, background, career, level, delivery,
+                                                                         budget, hours))
+
+
+def _intake_chat(key: str, agent: str) -> None:
+    """The same questions asked one by one. The text box is this page's chat bar."""
+    if chat_ui.ready(agent):
+        _finish(key, chat_ui.take_result(agent))
+    chat_ui.render_chat(agent)
+    if st.button("Skip the questions", key=f"skip_chat_{key}"):
+        _finish(key, LeadProfile())
+    if prompt := st.chat_input("Type your answer here", key=f"intake_in_{key}"):
+        chat_ui.handle_message(agent, prompt)
         st.rerun()
+
+
+def profile_for(key: str) -> LeadProfile | None:
+    """The intake questions (brief, section 10), as a Form or as a Chat. Returns the answers once given or skipped,
+    else shows the questions and returns None, so the chat only opens after the lead has had the chance to answer.
+    Every answer is optional."""
+    slot = f"profile_{key}"
+    if st.session_state.get(slot) is not None:
+        return st.session_state[slot]
+    levels = _levels()
+    agent = f"REX Assistant intake::{key}"          # its own chat_ui conversation, separate for the lead and the admin
+    mode = chat_ui.mode_gate(agent, lambda: build_intake(levels))
+    if mode == chat_ui.FORM:
+        _intake_form(key, levels)
+    elif mode == chat_ui.CHAT:
+        _intake_chat(key, agent)
     return None
 
 

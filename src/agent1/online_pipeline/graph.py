@@ -17,7 +17,7 @@ from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
 
 from .profile import LeadProfile
-from .retrieval import Retrieval
+from .retrieval import Retrieval, limits_summary
 
 
 class AgentState(TypedDict, total=False):
@@ -41,6 +41,7 @@ class Deps:
     retrieve: Callable        # (query, embed, constraints, store_dir=) -> Retrieval
     hidden_by_limits: Callable
     answer: Callable          # (history, retrieval, llm, profile) -> reply text
+    select_related: Callable | None = None   # (request, candidate ids, course records, llm) -> related ids | None
 
 
 def build_graph(d: Deps, checkpointer: BaseCheckpointSaver | None = None):
@@ -65,10 +66,27 @@ def build_graph(d: Deps, checkpointer: BaseCheckpointSaver | None = None):
         courses = d.catalogue(d.store_dir)
         own = profile.constraints() if profile else {}
         constraints = {**own, **plan["constraints"]}          # what the lead says in the chat wins over the intake
-        retrieval = d.retrieve(plan["search_query"], d.embed, constraints, store_dir=d.store_dir)
-        if own:   # the intake limits hide courses silently, so find out what they hid for this question
-            retrieval.note = d.hidden_by_limits(plan["search_query"], d.embed, constraints, retrieval.courses, d.store_dir)
+        exclude = plan.get("exclude") or []
+        if exclude:
+            constraints["exclude_course_ids"] = exclude
+        request = f"{plan['search_query']} (the lead wrote: {turn_of(s)[-1]['content']})"
+        select = (lambda ids, blurbs=None: d.select_related(request, ids, courses, d.llm, blurbs)) if d.select_related else None
+        retrieval = d.retrieve(plan["search_query"], d.embed, constraints, store_dir=d.store_dir, select=select)
+        if constraints:   # limits from the intake OR from the chat hide courses silently: find out what they hid
+            hidden = d.hidden_by_limits(plan["search_query"], d.embed, constraints, retrieval.courses, d.store_dir)
+            retrieval.note = "\n\n".join(x for x in (hidden, limits_summary(courses, constraints, retrieval.courses)) if x)
         retrieval.total_courses = len(courses)
+        if retrieval.dropped:
+            retrieval.note = ("CONTEXT holds only the courses judged related to the question; the other candidates were judged unrelated "
+                              "and must not be added to fill the answer. If CONTEXT is empty, say plainly that no course about this topic was "
+                              "found; do not blame the lead's budget, level or hours for that unless a note below says courses were hidden by "
+                              "them. If a list of courses that meet the lead's limits is given below, you may offer them as fitting the limits."
+                              + (("\n\n" + retrieval.note) if retrieval.note else ""))
+        if exclude:
+            retrieval.note = (f"The lead asked for OTHER courses. {', '.join(exclude)} were already recommended and are left out of CONTEXT. "
+                              "Recommend from CONTEXT only the courses that really fit what the lead wants; if few fit, say these are the "
+                              "next closest and that the earlier ones remain the best match. Never present them as all the academy's courses."
+                              + (("\n\n" + retrieval.note) if retrieval.note else ""))
         return {"retrieval": asdict(retrieval)}
 
     def answer_node(s: AgentState) -> dict:

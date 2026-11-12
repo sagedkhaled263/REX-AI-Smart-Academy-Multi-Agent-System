@@ -3,9 +3,14 @@ from datetime import date
 
 import streamlit as st
 
+from app import chat_ui
 from src.agent2 import config, notify, pipeline
+from src.agent2.intake import build_intake
 from src.agent2.schemas import SearchPrefs, Status
 from src.agent2.store import TenderStore
+
+
+AGENT = "Tender Research"        # the name in the sidebar; also the key chat_ui uses
 
 
 @st.cache_resource  # Streamlit re-runs this script on every click; open the database once
@@ -57,10 +62,27 @@ def show_debug(report) -> None:
                      column_config={"url": st.column_config.LinkColumn("url")})
 
 
-def run_section(store: TenderStore) -> None:
-    st.checkbox("Debug: show every result found, before filtering", key="agent2_debug")
-    rescan = st.checkbox("Re-read pages already judged recently (uses more model tokens)", key="agent2_rescan")
+def _search(store: TenderStore, prefs: SearchPrefs, rescan: bool) -> None:
+    """Same call for both modes: whatever collected the answers, the preferences are identical."""
+    try:
+        search_fn, extract_fn, _ = pipeline.build_default()
+    except RuntimeError as exc:  # missing API key
+        st.error(str(exc))
+        return
+    bar = st.progress(0.0, text=f"Searching: {prefs.describe()}...")
+    try:
+        report = pipeline.run(search_fn, extract_fn, store, rescan=rescan, prefs=prefs,
+                              progress=lambda i, n: bar.progress(i / n, text=f"Analysing results {i}/{n}..."))
+    except Exception as exc:
+        bar.empty()
+        st.error(f"Search failed: {exc}")
+        return
+    bar.empty()
+    st.session_state["agent2_report"] = report   # survives the rerun below, so the result stays visible
+    st.rerun()
 
+
+def _form(store: TenderStore, rescan: bool) -> None:
     # The brief's discovery questions (section 10). Every answer is optional: empty or "doesn't matter" = search
     # everything. Narrow answers mean fewer searches and fewer pages for the model to read, i.e. fewer tokens.
     with st.form("agent2_questions"):
@@ -82,24 +104,24 @@ def run_section(store: TenderStore) -> None:
         if deadline_from and deadline_until and deadline_from > deadline_until:
             st.error("The deadline range starts after it ends.")
             return
-        prefs = SearchPrefs(countries=countries, categories=categories, focus=focus, eligibility=eligibility,
-                            deadline_from=deadline_from, deadline_until=deadline_until)
-        try:
-            search_fn, extract_fn, _ = pipeline.build_default()
-        except RuntimeError as exc:  # missing API key
-            st.error(str(exc))
-            return
-        bar = st.progress(0.0, text=f"Searching: {prefs.describe()}...")
-        try:
-            report = pipeline.run(search_fn, extract_fn, store, rescan=rescan, prefs=prefs,
-                                  progress=lambda i, n: bar.progress(i / n, text=f"Analysing results {i}/{n}..."))
-        except Exception as exc:
-            bar.empty()
-            st.error(f"Search failed: {exc}")
-            return
-        bar.empty()
-        st.session_state["agent2_report"] = report   # survives the rerun below, so the result stays visible
-        st.rerun()
+        _search(store, SearchPrefs(countries=countries, categories=categories, focus=focus, eligibility=eligibility,
+                                   deadline_from=deadline_from, deadline_until=deadline_until), rescan)
+
+
+def _chat(store: TenderStore, rescan: bool) -> None:
+    if chat_ui.ready(AGENT):
+        _search(store, chat_ui.take_result(AGENT), rescan)      # a fresh conversation starts for the next search
+    chat_ui.render_chat(AGENT)
+
+
+def run_section(store: TenderStore) -> None:
+    st.checkbox("Debug: show every result found, before filtering", key="agent2_debug")
+    rescan = st.checkbox("Re-read pages already judged recently (uses more model tokens)", key="agent2_rescan")
+    mode = chat_ui.mode_gate(AGENT, build_intake)        # Form / Chat buttons
+    if mode == chat_ui.FORM:
+        _form(store, rescan)
+    elif mode == chat_ui.CHAT:
+        _chat(store, rescan)
     if report := st.session_state.get("agent2_report"):
         show_report(report)
         if st.session_state.get("agent2_debug"):

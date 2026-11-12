@@ -23,7 +23,7 @@ def make_deps(calls, list_all=False, fail_answer=False):
         calls.append(("understand", [m["content"] for m in history], profile))
         return {"search_query": "q", "constraints": {"language": "English"}, "list_all": list_all}
 
-    def retrieve(query, embed, constraints, store_dir=None):
+    def retrieve(query, embed, constraints, store_dir=None, select=None):
         calls.append(("retrieve", constraints))
         return Retrieval(hits=[{"chunk_id": "AA-001::overview", "text": "t", "metadata": {}, "distance": 0.1}],
                          applied=constraints, courses=["AA-001"])

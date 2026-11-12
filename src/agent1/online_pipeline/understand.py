@@ -10,10 +10,11 @@ import json
 import re
 
 LANGUAGES = {"English", "Arabic"}
+REQUESTS = {"search", "more", "catalogue"}
 HISTORY_TURNS = 6
 
-SYSTEM = """You prepare a search for the course assistant of Andalusia Academy. Read the conversation and return JSON only, with two keys:
-- "search_query": a short, standalone English search query for the course catalogue that captures what the lead wants now. Resolve words like "it" or "that course" using earlier messages. If the latest message asks about something new, such as how to contact the academy, make the query about that new thing only. Translate Arabic into English.
+SYSTEM = """You prepare a search for the course assistant of Andalusia Academy. Read the conversation and return JSON only, with three keys:
+- "search_query": a short, standalone English search query for the course catalogue that captures what the lead wants now. Leave budgets, levels and hours out of it (they go in "constraints" and are applied as filters). Resolve words like "it" or "that course" using earlier messages. If the latest message asks about something new, such as how to contact the academy, make the query about that new thing only. Translate Arabic into English. If the lead asks for other or more courses, keep the same topic and lead as before. Keep the topic from earlier messages (for example "medical courses") when the latest message only adds a limit such as a budget, a level or hours: the query must still be about that topic.
 - "constraints": an object holding only the keys the lead has clearly stated:
     "skill_level": exactly one of: {levels}. If the lead's level is higher than all of these (for example an expert), leave skill_level out.
     "max_price_egp": a number, the most the lead can pay in Egyptian pounds
@@ -21,6 +22,10 @@ SYSTEM = """You prepare a search for the course assistant of Andalusia Academy. 
     "language": "English" or "Arabic", the language the lead wants to be taught in (not the language they write in)
     "department": exactly one of: {departments}
     "course_id": like "AA-005", only when the lead refers to one specific course
+- "request": what the latest message asks for, exactly one of:
+    "search": a question about courses on some topic, a recommendation, a price, a detail of one course, or anything else. This is the normal case.
+    "more": the lead wants MORE or DIFFERENT courses than the ones the assistant already suggested in this conversation ("any other courses?", "what else do you have?", "anything similar?"). The topic and the lead's situation stay the same.
+    "catalogue": the lead wants the WHOLE list of the academy's courses, with no topic, level or budget ("what courses do you have?", "list everything", "are these the only ones?").
 Do not guess. Leave out any key the lead did not state."""
 
 
@@ -39,6 +44,26 @@ def asks_for_everything(text: str) -> bool:
         return True
     words = re.findall(r"[a-z']+", (text or "").lower())
     return bool(_NOUNS & set(words)) and not [w for w in words if w not in _FILLER and w not in _NOUNS]
+
+
+_FOLLOW_UP = re.compile(r"\b(other|another|more|else|additional|different)\b|غير\s*كده|كمان|تانية|أخرى|اخرى|آخر|اخر", re.I)
+# The model often writes ids as "AA‑014" with a NON-BREAKING hyphen (U+2011) or a dash, so accept all of them.
+_COURSE_ID = re.compile(r"\bAA\s?[-\u2010\u2011\u2012\u2013\u2014\u2212]\s?(\d{3})\b", re.I)
+
+
+def already_shown(history: list[dict]) -> list[str]:
+    """Course ids the assistant already named in this conversation."""
+    ids: list[str] = []
+    for m in history:
+        if m["role"] == "assistant":
+            ids += [i for i in (f"AA-{n}" for n in _COURSE_ID.findall(m["content"])) if i not in ids]
+    return ids
+
+
+def asks_for_more(text: str, history: list[dict]) -> list[str]:
+    """"are there any other courses" after courses were already suggested means MORE OF THE SAME KIND, not the whole
+    catalogue. Returns the ids to leave out, or [] when this is not such a follow-up."""
+    return already_shown(history) if _FOLLOW_UP.search(text or "") else []
 
 
 def clean_constraints(raw, options: dict) -> dict:
@@ -84,11 +109,21 @@ def understand(history: list[dict], llm, options: dict, profile=None) -> dict:
         {"role": "system", "content": system},
         {"role": "user", "content": f"Conversation:\n{conversation}\n\nReturn the JSON now."},
     ]
+    data: dict = {}
     try:
         data = json.loads(llm(messages, json_mode=True, temperature=0.0, max_tokens=600))
         query = str(data.get("search_query", "")).strip() or last_user
         constraints = clean_constraints(data.get("constraints"), options)
     except (ValueError, AttributeError):
         query, constraints = last_user, {}
-    list_all = asks_for_everything(last_user)   # decided by the wording check, not the model: it overfired
-    return {"search_query": query, "constraints": constraints, "list_all": list_all}
+    earlier = history[:-1] if history and history[-1]["role"] == "user" else history
+    request = str(data.get("request", "")).strip().lower() if isinstance(data, dict) else ""
+    if request not in REQUESTS:                   # the model failed or answered with something else: the wording rules decide
+        request = "more" if asks_for_more(last_user, earlier) else "catalogue" if asks_for_everything(last_user) else "search"
+    if request == "catalogue" and constraints:    # a stated topic limit, level or budget means a filtered search, not the whole list
+        request = "search"
+    exclude = already_shown(earlier) if request == "more" else []
+    if request == "more" and not exclude:         # nothing was suggested yet, so there is nothing to leave out
+        request = "search"
+    list_all = request == "catalogue"
+    return {"search_query": query, "constraints": constraints, "list_all": list_all, "exclude": exclude}

@@ -1,4 +1,4 @@
-"""Shared pieces of the Form / Chat dual mode, used by the Agent 3 and Agent 4 pages and by app/main.py.
+"""Shared pieces of the Form / Chat dual mode, used by the Agent 2, 3, 4 and 5 pages and by app/main.py.
 
 How the parts fit together
   - A page calls `mode_gate(agent, factory)`. Until the user picks Form or Chat it shows two buttons.
@@ -18,7 +18,7 @@ import streamlit as st
 
 from src.intake.engine import Intake, State
 
-CHAT_AGENTS = ("Curriculum Research", "Educational Content", "AI Marketing")     # agents that offer both modes    # agents that offer both modes
+CHAT_AGENTS = ("Curriculum Research", "Educational Content", "AI Marketing", "Tender Research")     # agents that offer both modes
 FORM, CHAT = "form", "chat"
 LONG_MESSAGE = 600           # a pasted JSON would flood the transcript; longer user messages are shortened
 

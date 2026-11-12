@@ -41,9 +41,9 @@ def test_switching_to_form_or_none_drops_the_conversation():
 
 
 def test_supports_exactly_the_dual_mode_agents():
-    for agent in ("Curriculum Research", "Educational Content", "AI Marketing"):
+    for agent in ("Curriculum Research", "Educational Content", "AI Marketing", "Tender Research"):
         assert chat_ui.supports(agent)
-    assert not chat_ui.supports("Tender Research") and not chat_ui.supports("REX Assistant")
+    assert not chat_ui.supports("REX Assistant")
 
 
 def gate_app():

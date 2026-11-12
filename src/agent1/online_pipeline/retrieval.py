@@ -25,6 +25,7 @@ POOL = 24                  # how many chunks to search
 N_COURSES = 3              # how many courses to answer with
 EXTRA_CHUNKS = 2           # matched chunks added per course beyond the basics
 HIDDEN_MAX = 5             # courses named as "hidden by the lead's own limits" (one line each, ~30 tokens)
+CANDIDATES = 6             # courses handed to the relevance check (it keeps the ones that really fit, at most N_COURSES)
 KEY_SECTIONS = ["overview", "audience_prereq", "price_schedule"]
 
 # constraint name -> builder of the Chroma filter clause. Every field used here is filled in for all courses.
@@ -35,6 +36,7 @@ CONSTRAINTS = {
     "department": lambda v: {"department": v},
     "language": lambda v: {f"language_{v.lower()}": True},
     "course_id": lambda v: {"course_id": v},
+    "exclude_course_ids": lambda v: {"course_id": {"$nin": list(v)}},   # "any other courses": leave out the ones already shown
 }
 
 
@@ -44,6 +46,7 @@ class Retrieval:
     applied: dict = field(default_factory=dict)      # filters used in the search
     courses: list[str] = field(default_factory=list)  # course ids kept, best first
     total_courses: int = 0                           # how many courses the academy has (hits show only a few)
+    dropped: int = 0                                 # candidates the relevance check judged unrelated to the question
     note: str = ""                                   # facts the reply must state, e.g. what the lead's limits hid
     catalogue: str = ""                              # one line per course; only when the lead asks for the full list
 
@@ -126,6 +129,21 @@ def why_excluded(course: dict, applied: dict) -> list[str]:
     return reasons
 
 
+def limits_summary(courses: list[dict], applied: dict, shown: list[str]) -> str:
+    """The courses that meet the lead's budget / level / hours but are not in CONTEXT, WITH their details.
+    A note that only gave a count made the model invent the courses when the lead asked to list them."""
+    limits = {k: v for k, v in applied.items() if k != "exclude_course_ids"}        # "other courses" does not change the limits
+    if not limits or not set(limits) <= {"skill_level", "max_price_egp", "max_duration_hours"}:
+        return ""                       # topic filters (department, language) cannot be counted from these three rules
+    fit = [c for c in courses if not why_excluded(c, limits)]
+    if not fit or all(c["course_id"] in shown for c in fit):
+        return ""
+    return (f"{len(fit)} of the academy's courses meet the lead's budget, level and hours; {len(shown)} of them are in CONTEXT. "
+            "ALL of them are listed here, and these are the ONLY details you may give about them (never invent a course, title, "
+            "number of hours or price). If the lead asks to list the courses that fit, use this list. Say honestly if one is "
+            "not about the lead's topic:\n" + format_catalogue(fit[:12]))
+
+
 def hidden_by_limits(query: str, embed, applied: dict, kept: list[str], store_dir: Path = STORE_DIR) -> str:
     """The closest courses to the question that the lead's own limits (budget, level, hours) kept out of the results.
     Without this the assistant sees only what passed the filters and wrongly says a topic is not offered."""
@@ -157,8 +175,9 @@ def to_where(constraints: dict) -> dict | None:
     return clauses[0] if len(clauses) == 1 else {"$and": clauses}
 
 
-def retrieve(query: str, embed, constraints: dict | None = None, store_dir: Path = STORE_DIR) -> Retrieval:
-    """Find the best courses for the question and return the chunks to answer from."""
+def retrieve(query: str, embed, constraints: dict | None = None, store_dir: Path = STORE_DIR, select=None) -> Retrieval:
+    """Find the best courses for the question and return the chunks to answer from.
+    `select(ids, blurbs) -> ids | None` (optional) judges which candidates are really related to the question (relevance.py)."""
     applied = {name: value for name, value in (constraints or {}).items() if name in CONSTRAINTS}
     found = search(query, embed, n_results=POOL, where=to_where(applied), store_dir=store_dir)
 
@@ -167,7 +186,17 @@ def retrieve(query: str, embed, constraints: dict | None = None, store_dir: Path
         if hit["metadata"]["course_id"] not in ranked:
             ranked.append(hit["metadata"]["course_id"])
     single = "course_id" in applied  # the lead named one course: answer about it in more depth
-    courses = ranked[: 1 if single else N_COURSES]
+    related = ranked
+    if select is not None and not single and ranked:
+        blurbs: dict[str, str] = {}               # what each course teaches: its overview and learning outcomes, not the price chunk
+        for cid in ranked[:CANDIDATES]:
+            parts = course_sections(cid, ["overview", "outcomes"], store_dir)
+            blurbs[cid] = " ".join(c["text"].split("\n", 1)[-1] for c in parts)
+        judged = select(ranked[:CANDIDATES], blurbs)
+        if judged is not None:                    # None = the check could not run: keep everything, as before
+            related = [c for c in judged if c in ranked]
+    dropped = len(ranked[:CANDIDATES]) - len(related) if related is not ranked else 0
+    courses = related[: 1 if single else N_COURSES]
     extras_per_course = 4 if single else EXTRA_CHUNKS
 
     hits = []
@@ -178,7 +207,7 @@ def retrieve(query: str, embed, constraints: dict | None = None, store_dir: Path
         taken = {c["chunk_id"] for c in basics}
         matched = [h for h in mine if h["chunk_id"] not in taken]
         hits += basics + matched[:extras_per_course]
-    return Retrieval(hits=hits, applied=applied, courses=courses)
+    return Retrieval(hits=hits, applied=applied, courses=courses, dropped=dropped)
 
 
 if __name__ == "__main__":
