@@ -1,0 +1,93 @@
+{
+  "currency": "EGP",
+  "update_date": "2026-11-03",
+  "source": "Andalusia_Academy_Course_Catalog.docx",
+  "prices": [
+    {
+      "course_id": "AA-001",
+      "title_en": "Clinical Documentation Improvement (CDI) Program",
+      "fee": 9500
+    },
+    {
+      "course_id": "AA-002",
+      "title_en": "Organization Design & Development Program (OD)",
+      "fee": 5000
+    },
+    {
+      "course_id": "AA-003",
+      "title_en": "Healthcare Supply Chain Management Program (Fundamentals of Healthcare Supply Chain Management)",
+      "fee": 5500
+    },
+    {
+      "course_id": "AA-004",
+      "title_en": "Network and Cloud Essential: CCNA + VMware + Azure",
+      "fee": 4500
+    },
+    {
+      "course_id": "AA-005",
+      "title_en": "Basic POCUS Workshop",
+      "fee": 6050
+    },
+    {
+      "course_id": "AA-006",
+      "title_en": "Fundamentals of Critical Care Support (FCCS) Course",
+      "fee": 6500
+    },
+    {
+      "course_id": "AA-007",
+      "title_en": "AI Career Acceleration Program",
+      "fee": 5000
+    },
+    {
+      "course_id": "AA-008",
+      "title_en": "N8N Automation Bootcamp",
+      "fee": 6000
+    },
+    {
+      "course_id": "AA-009",
+      "title_en": "AI in Business Workshop: Strategy, Tools & Transformation",
+      "fee": 5500
+    },
+    {
+      "course_id": "AA-010",
+      "title_en": "Software Testing ISTQB Course",
+      "fee": 4000
+    },
+    {
+      "course_id": "AA-011",
+      "title_en": "Generative AI Course (LLM Bootcamp): Build Practical Skills in Generative AI",
+      "fee": 4500
+    },
+    {
+      "course_id": "AA-012",
+      "title_en": "Software Testing (ITIDA Accredited Track 01)",
+      "fee": 3000
+    },
+    {
+      "course_id": "AA-013",
+      "title_en": "Flutter Development (ITIDA Accredited Track 02)",
+      "fee": 3000
+    },
+    {
+      "course_id": "AA-014",
+      "title_en": "Data Engineering (ITIDA Accredited Track 03)",
+      "fee": 3000
+    },
+    {
+      "course_id": "AA-015",
+      "title_en": "Full Stack Development: .NET & React (ITIDA Accredited Track 04)",
+      "fee": 3000
+    },
+    {
+      "course_id": "AA-016",
+      "title_en": "Data Science, AI & Machine Learning (ITIDA Accredited Track 05)",
+      "fee": 3000
+    }
+  ],
+  "promotions": [],
+  "payment_options": [],
+  "notes": [
+    "The documents state no discounts, promotions, installment plans or refund terms. The chatbot must not quote any.",
+    "It is not stated whether fees include taxes, materials or certificates."
+  ]
+}

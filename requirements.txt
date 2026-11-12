@@ -1,0 +1,27 @@
+# Python 3.10 or newer is required.
+# The offline steps load, clean, chunk, metadata and build use only the standard library.
+# The packages below are for embedding (embed.py), the vector store (store.py) and the chat loop.
+
+# Install the CPU-only build of PyTorch (a few hundred MB instead of the multi-GB GPU build).
+# This extra index is checked in addition to PyPI; on macOS and Windows pip falls back to PyPI.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+
+chromadb==1.5.9
+sentence-transformers==6.1.0
+python-dotenv==1.2.4
+groq==1.7.0
+langgraph==1.2.16
+langgraph-checkpoint-sqlite
+langchain-core
+langchain-openai
+langchain-tavily
+httpx
+pydantic>=2.7
+weasyprint==70.0
+jinja2
+streamlit
+pytest
+markdown-it-py
+python-docx
+pdfplumber

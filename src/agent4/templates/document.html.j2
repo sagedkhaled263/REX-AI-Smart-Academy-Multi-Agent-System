@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="{{ doc.language }}" dir="{{ 'rtl' if doc.language == 'ar' else 'ltr' }}"><head><meta charset="utf-8">
+<style>
+@page { size: A4; margin: 22mm 18mm 20mm 18mm;
+  @bottom-center { content: "{{ page_word }} " counter(page) " {{ of_word }} " counter(pages); font-size: 8pt; color: #8a6a5f; }
+  {% if not approved %}@top-center { content: "{{ draft_text }}"; font-size: 9pt; color: #b00020; font-weight: bold; }{% endif %} }
+body { font-family: "Noto Naskh Arabic", "Noto Sans Arabic", "Noto Sans", "DejaVu Sans", sans-serif;
+       font-size: 10.5pt; line-height: 1.6; color: #2b2b2b; }
+.cover { background: #F4E9E1; margin: -22mm -18mm 8mm -18mm; padding: 12mm 18mm 8mm 18mm; border-bottom: 3px solid #BE7764; }
+.cover img { height: 30mm; display: block; margin-bottom: 4mm; }
+.kicker { color: #BE7764; font-size: 9pt; letter-spacing: 1px; }
+.type { font-size: 13pt; color: #8a5a4a; margin-top: 2mm; }
+h1 { font-size: 22pt; color: #BE7764; margin: 2mm 0 0 0; }
+h2 { font-size: 14pt; color: #BE7764; margin: 8mm 0 2mm 0; padding-bottom: 1mm; border-bottom: 1px solid #e2cfc5; page-break-after: avoid; }
+h3, h4 { color: #8a5a4a; page-break-after: avoid; }
+table { border-collapse: collapse; width: 100%; margin: 3mm 0; }
+th, td { border: 1px solid #d9c3b8; padding: 4px 7px; text-align: start; vertical-align: top; }
+th { background: #F4E9E1; color: #8a5a4a; } tr { page-break-inside: avoid; }
+ul, ol { margin: 2mm 0; padding-inline-start: 6mm; } li { margin-bottom: 1mm; }
+blockquote { margin: 2mm 0; padding: 1mm 4mm; border-inline-start: 3px solid #BE7764; color: #555; }
+code { font-family: "DejaVu Sans Mono", monospace; font-size: 9.5pt; background: #f6f1ee; padding: 0 2px; }
+section { margin-bottom: 2mm; }
+</style></head><body>
+<div class="cover">
+  {% if logo_uri %}<img src="{{ logo_uri }}" alt="">{% endif %}
+  <div class="kicker">{{ kicker }}</div>
+  <div class="type">{{ doc.type_name or doc.doc_type }}</div>
+  <h1><bdi>{{ doc.course_title or doc.title }}</bdi></h1>
+</div>
+{% for s in sections %}<section><h2>{{ s.heading }}</h2>{{ s.html | safe }}</section>
+{% endfor %}
+</body></html>

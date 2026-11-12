@@ -1,0 +1,247 @@
+{
+  "_help": "Team-entered values the documents do not contain. The documents always win; an entry here only fills a field the document leaves empty. 'prices' holds fees for courses whose document states none (the portfolio tracks). Delete entries once a document states the value.",
+  "courses": {
+    "AA-001": {
+      "duration_hours": 40,
+      "skill_level": "Intermediate",
+      "language": "English",
+      "prerequisites": [
+        "Bacelor's degree in healthcare or related field",
+        "Basic understanding of clinical documentation and medical coding",
+        "Familiarity with healthcare regulations and quality standards"
+      ]
+    },
+    "AA-002": {
+      "duration_hours": 10,
+      "skill_level": "Intermediate",
+      "language": "English",
+      "prerequisites": [
+        "Any Bachelor's degree or equivalent experience in business, management, or related fields",
+        "Basic understanding of organizational structures and HR principles"
+      ],
+      "career_outcomes": [
+        "Career growth in HR, OD and Talent Management fields"
+      ]
+    },
+    "AA-003": {
+      "duration_hours": 30,
+      "skill_level": "beginner",
+      "language": "English",
+      "prerequisites": [
+        "Bacelor's degree in healthcare or related field",
+        "Basic understanding of healthcare operations and supply chain principles",
+        "Familiarity with healthcare regulations and quality standards"
+      ],
+      "practical_components": [
+        "Discussion on Healthcare Supply Chain Failures",
+        "Supplier Comparison Case Study",
+        "Reorder Point & Inventory Simulation",
+        "Cold Chain Management Scenario Exercise",
+        "Compliance & Risk Assessment Workshop"
+      ],
+      "notes": [
+        "Regulatory coverage named: Egyptian Drug Authority (EDA), WHO standards, traceability, serialization, anti-counterfeiting.",
+        "The PDF's closing outcome sentence is cut off after 'support inventory accuracy'."
+      ]
+    },
+    "AA-004": {
+      "duration_hours": 50,
+      "skill_level": "Intermediate",
+      "language": "English",
+      "prerequisites": [
+        "Bacelor's degree in Engineering or IT-related field",
+        "Basic understanding of computer networks and cloud computing concepts"
+      ],
+      "learning_outcomes": [
+        "Learn the knowledge and skills to design, implement and manage computer networks",
+        "Gain practical experience in virtualization using VMware",
+        "Understand cloud computing concepts and deploy resources on Microsoft Azure",
+        "Develop a portfolio-ready capstone project integrating networking, virtualization and cloud"
+      ],
+      "deliverables": [
+        "Portfolio-ready capstone project"
+      ]
+    },
+    "AA-005": {
+      "duration_hours": 20,
+      "skill_level": "beginner",
+      "language": "English or Arabic",
+      "prerequisites": [
+        "Bacelor's degree in healthcare or related field",
+        "Basic understanding of medical imaging and diagnostic procedures"
+      ],
+      "learning_outcomes": [
+        "Understand the principles of Point-of-Care Ultrasound (POCUS)",
+        "Perform basic ultrasound examinations under supervision",
+        "Interpret ultrasound images in a clinical context",
+        "Apply POCUS in emergency and critical care settings"
+      ],
+      "notes": [
+        "Instructors are listed only as 'Andalusia Instructors' (no names).",
+        "Benefits listed: faster bedside diagnosis, improved patient management, better emergency response, small-group interactive training, immediate instructor feedback."
+      ]
+    },
+    "AA-006": {
+      "duration_hours": 10,
+      "skill_level": "Intermediate",
+      "language": "Arabic",
+      "prerequisites": [
+        "Bacelor's degree in healthcare or related field"
+      ],
+      "learning_outcomes": [
+        "Learn to recognize and assess critically ill patients",
+        "Apply evidence-based interventions for acute respiratory failure, shock, and life-threatening infections",
+        "Demonstrate proficiency in mechanical ventilation management",
+        "Understand the principles of critical care in infants and children",
+        "Develop skills in neurologic support and monitoring oxygen balance",
+        "Implement effective teamwork and communication in critical care scenarios"
+      ]
+    },
+    "AA-007": {
+      "duration_hours": 35,
+      "skill_level": "beginner",
+      "language": "English",
+      "prerequisites": [
+        "Any Bachelor's degree or equivalent experience in business, management, or related fields"
+      ]
+    },
+    "AA-008": {
+      "duration_hours": 40,
+      "language": "English",
+      "prerequisites": [
+        "Bacelor's degree in Engineering or IT-related field"
+      ],
+      "career_outcomes": [
+        "Freelance and income opportunities from automation skills"
+      ]
+    },
+    "AA-009": {
+      "duration_hours": 30,
+      "skill_level": "Intermediate",
+      "language": "English",
+      "prerequisites": [
+        "Any Bachelor's degree or equivalent experience in business, management, or related fields"
+      ],
+      "deliverables": [
+        "AI-driven business case or workflow"
+      ]
+    },
+    "AA-010": {
+      "skill_level": "beginner",
+      "language": "English",
+      "prerequisites": [
+        "Bacelor's degree in Engineering or IT-related field"
+      ],
+      "practical_components": [
+        "Practical manual testing block (~6 hours)"
+      ]
+    },
+    "AA-011": {
+      "skill_level": "beginner",
+      "language": "English",
+      "prerequisites": [
+        "Bacelor's degree in Engineering or IT-related field"
+      ],
+      "deliverables": [
+        "Working AI agent project"
+      ],
+      "notes": [
+        "Interactive weekly sessions with recorded materials."
+      ]
+    },
+    "AA-012": {
+      "department": "Software",
+      "skill_level": "beginner",
+      "language": "English",
+      "prerequisites": [
+        "Bacelor's degree in Engineering or IT-related field"
+      ],
+      "target_audience": [
+        "Final-year university students preparing to enter the job market"
+      ]
+    },
+    "AA-013": {
+      "department": "Software",
+      "skill_level": "beginner",
+      "language": "English",
+      "prerequisites": [
+        "Bacelor's degree in Engineering or IT-related field"
+      ],
+      "target_audience": [
+        "Final-year university students preparing to enter the job market"
+      ]
+    },
+    "AA-014": {
+      "department": "Data & AI",
+      "skill_level": "beginner",
+      "language": "English",
+      "prerequisites": [
+        "Bacelor's degree in Engineering or IT-related field"
+      ],
+      "target_audience": [
+        "Final-year university students preparing to enter the job market"
+      ],
+      "notes": [
+        "Duration not stated in the portfolio."
+      ]
+    },
+    "AA-015": {
+      "department": "Software",
+      "skill_level": "beginner",
+      "language": "English",
+      "prerequisites": [
+        "Bacelor's degree in Engineering or IT-related field"
+      ],
+      "target_audience": [
+        "Final-year university students preparing to enter the job market"
+      ]
+    },
+    "AA-016": {
+      "department": "Data & AI",
+      "skill_level": "beginner",
+      "language": "English",
+      "prerequisites": [
+        "Bacelor's degree in Engineering or IT-related field"
+      ],
+      "target_audience": [
+        "Final-year university students preparing to enter the job market"
+      ]
+    }
+  },
+  "instructors": {
+    "Dr. Magued Naguib": {
+      "notes": [
+        "The PDF header spells the name 'DR. MAGUED NGEB'; the bio says Naguib."
+      ]
+    }
+  },
+  "schedule_notes": {
+    "AA-005": "Venue: Andalusia Shalalt Hospital",
+    "AA-006": "Venue: Maadi Cairo",
+    "AA-010": "8-10 sessions (~25 hours)",
+    "AA-011": "Live sessions Sunday and Tuesday (40 hours)"
+  },
+  "unnamed_instructors": [
+    {
+      "course_id": "AA-005",
+      "listed_as": "Andalusia Instructors (Andalusia Egypt)"
+    },
+    {
+      "course_ids": [
+        "AA-012",
+        "AA-013",
+        "AA-014",
+        "AA-015",
+        "AA-016"
+      ],
+      "listed_as": "No instructors named in the portfolio"
+    }
+  ],
+  "prices": {
+    "AA-012": 3000,
+    "AA-013": 3000,
+    "AA-014": 3000,
+    "AA-015": 3000,
+    "AA-016": 3000
+  }
+}

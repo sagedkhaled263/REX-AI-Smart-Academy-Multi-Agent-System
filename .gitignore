@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.env
+data/vectorstore/
+data/vectorstore_test/
+.rex_venv/
+.pytest_cache/
+output/
+data/runtime/
+data/contacts/
+try_agent5_llm.py 
+data/admins.csv
+data/*.tmp
